@@ -8,7 +8,7 @@ for i in l:
     out = i+out
 print(out)'''
 
-d = eval
+d = eval(input)
 for i in d:
     print(i)
 
