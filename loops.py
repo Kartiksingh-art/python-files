@@ -21,5 +21,3 @@ for i in d:
 print(out)
 '''
 
-s = 'power star'
-s.split()
