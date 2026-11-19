@@ -21,5 +21,5 @@ for i in d:
 print(out)
 '''
 
-s = 'po(wer star'
+s = 'power star'
 s.split
