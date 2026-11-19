@@ -8,7 +8,7 @@ for i in l:
     out = i+out
 print(out)'''
 
-d = eval(input("enter the d"))
+d = eval(input("enter the dict :"))
 for i in d:
     print(i)
 
