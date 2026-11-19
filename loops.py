@@ -1,2 +1,2 @@
 l = 'good'
-for i in range()
+for i in range(len)
