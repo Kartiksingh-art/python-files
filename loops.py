@@ -6,6 +6,6 @@ for i in range(len(l)-1,-1,-1):
 out = ' '
 for i in l:
     out = i+out
-print(out)
+print(out)'''
 
  
