@@ -6,6 +6,6 @@ l = input("enter the sentences:")
 out = ' '
 for i in l:
     out = i+out
-
+print()
 
  
