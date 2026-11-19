@@ -13,7 +13,7 @@ for i in d:
     if type(i)==str and type(d(i))==int:
         print(i,d[i])
 """
-d = eval(input("Enter the dict :"))
+'''d = eval(input("Enter the dict :"))
 out={}
 for i in d:
     if i==d[i]:
