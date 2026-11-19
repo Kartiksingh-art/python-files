@@ -22,4 +22,4 @@ print(out)
 '''
 
 s = 'power star'
- 
+s
