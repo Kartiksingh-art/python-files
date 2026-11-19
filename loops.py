@@ -22,3 +22,4 @@ print(out)
 '''
 
 s = input('enter :').split()
+out = 
