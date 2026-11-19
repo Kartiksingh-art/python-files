@@ -22,4 +22,4 @@ print(out)
 '''
 
 s = 'po(wer star'
-s.split)
+s.split
