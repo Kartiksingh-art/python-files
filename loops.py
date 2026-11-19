@@ -25,3 +25,4 @@ s = input('enter :').split()
 out = {}
 for i in s:
     out[i]=len(i)
+    
