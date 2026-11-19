@@ -25,4 +25,6 @@ print(out)
 out = {}
 for i in s:
     out[i]=len(i)
-print(out)
+print(out)'''
+
+
