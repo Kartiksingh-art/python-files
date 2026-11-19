@@ -18,5 +18,5 @@ out={}
 for i in d:
     if i==d[i]:
         out[]=d[i]
-print
+print(out)
  
