@@ -16,4 +16,5 @@ for i in d:
 d = eval(input("Enter the dict :"))
 out={}
 
+
  
