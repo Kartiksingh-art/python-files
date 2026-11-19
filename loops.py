@@ -3,6 +3,7 @@ for i in range(len(l)-1,-1,-1):
     print(l[i])'''
 
 l = input("enter the sentences:")
+out = ' '
 for i in l:
 
 
