@@ -21,7 +21,7 @@ for i in d:
 print(out)
 '''
 
-s = input('enter :').split()
+'''s = input('enter :').split()
 out = {}
 for i in s:
     out[i]=len(i)
