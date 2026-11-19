@@ -24,4 +24,4 @@ print(out)
 s = input('enter :').split()
 out = {}
 for i in s:
-    out
+    out[i]
