@@ -21,4 +21,4 @@ for i in d:
 print(out)
 '''
 
-s = input('enter ')
+s = input('enter :')
