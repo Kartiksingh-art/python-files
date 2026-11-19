@@ -10,6 +10,6 @@ print(out)'''
 
 d = eval(input("enter the dict :"))
 for i in d:
-    if type(i)==str and type    
+    if type(i)==str and type
 
  
