@@ -9,6 +9,6 @@ for i in l:
 print(out)'''
 
 for i in d:
-    print()
+    print(i)
 
  
