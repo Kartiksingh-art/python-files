@@ -5,7 +5,7 @@ for i in range(len(l)-1,-1,-1):
 l = input("enter the sentences:")
 out = ' '
 for i in l:
-    
+    out
 
 
  
