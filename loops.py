@@ -14,6 +14,7 @@ for i in d:
         print(i,d[i])
 
 d = eval(input("Enter the dict :"))
-out=
+out={
+}
 
  
