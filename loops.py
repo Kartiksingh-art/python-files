@@ -17,6 +17,6 @@ d = eval(input("Enter the dict :"))
 out={}
 for i in d:
     if i==d[i]:
-        out
+        out[]
 
  
