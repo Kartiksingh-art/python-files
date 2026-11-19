@@ -1,3 +1,3 @@
-l = input("enter the sent")
+l = input("enter the sentences")
 for i in range(len(l)-1,-1,-1):
     print(l[i])
