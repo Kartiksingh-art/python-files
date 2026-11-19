@@ -8,7 +8,7 @@ for i in l:
     out = i+out
 print(out)'''
 
-d = eval(input("enter the dict :"))
+"""d = eval(input("enter the dict :"))
 for i in d:
     if type(i)==str and type(d(i))==int:
         print(i,d[i])
