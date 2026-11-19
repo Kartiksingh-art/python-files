@@ -19,5 +19,5 @@ for i in d:
     if i==d[i]:
         out[i]=d[i]
 print(out)
-
+'''
  
