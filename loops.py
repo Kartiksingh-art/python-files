@@ -16,6 +16,7 @@ for i in d:
 d = eval(input("Enter the dict :"))
 out={}
 for i in d:
-    if i==d[i]
+    if i==d[i]:
+        
 
  
