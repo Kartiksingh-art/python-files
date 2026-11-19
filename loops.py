@@ -8,6 +8,7 @@ for i in l:
     out = i+out
 print(out)'''
 
-for i in d
+for i in d:
+    print
 
  
