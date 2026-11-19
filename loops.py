@@ -8,6 +8,6 @@ for i in l:
     out = i+out
 print(out)'''
 
-
+for i 
 
  
