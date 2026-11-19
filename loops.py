@@ -21,5 +21,5 @@ for i in d:
 print(out)
 '''
 
-s = 
+s = 'power star'
  
