@@ -14,7 +14,7 @@ class Company:
 
     def bonus(self,bonus_per):
         bonus_money=(self.sal*bonus_per)/100
-        
+        self.
 
     @staticmethod
     def cal_sal(a,b):
