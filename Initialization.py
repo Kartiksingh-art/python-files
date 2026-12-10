@@ -28,7 +28,7 @@ emp2=Company('Arjit','EMP6969',500000)
 ##emp2.display()
 emp1.dcm()
 emp2.chg_loc('delhi')
-emp2.
+emp2.dcm
 
 
 ## Types of methods
