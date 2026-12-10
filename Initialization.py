@@ -14,4 +14,4 @@ print(emp1.name,emp1.empid,emp1.empsal)
 emp2=Company('Arjit','EMP6969',500000)
 print(emp2.name,emp2.empid,emp2.empsal)
 
-## Tp
+## Types of methods
