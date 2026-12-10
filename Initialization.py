@@ -9,7 +9,7 @@ class Company:
         self.empid=empid
         self.empsal=empsal
     def display(self):
-        print()
+        print(self.)
 
 emp1=Company('Ayush','EMP1042',100000)
 print(emp1.name,emp1.empid,emp1.empsal)
