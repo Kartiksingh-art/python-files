@@ -11,4 +11,4 @@ class Company:
 
 emp1=Company('Ayush','EMP1042',100000)
 print(emp1.name,emp1.empid,emp1.empsal)
-emp1=Company('Arjit',)
+emp1=Company('Arjit',Em)
