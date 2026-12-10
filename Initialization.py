@@ -18,5 +18,5 @@ emp2=Company('Arjit','EMP6969',500000)
 
 ## Types of methods
 ## 1. object method -> method that is use to access and modified the object members that method is know as object method.
-## 2. class method
+## 2. class method 
 ## 3. static method 
