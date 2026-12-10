@@ -1,1 +1,1 @@
-## Initilization : the method that is use to initilize the 
+## Initilization : the method that is use to initilize the object number 
