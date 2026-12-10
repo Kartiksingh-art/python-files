@@ -3,4 +3,4 @@
 class Company:
     Comp_name = 'Google'
     comp_loc='USA'
-    
+    comp
