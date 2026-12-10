@@ -19,7 +19,8 @@ class Company:
     def chg_loc(cls,new_loc):
         cls.comp_loc=new_loc
 
-    def bonus(self,bonus_per)
+    def bonus(self,bonus_per):
+        
 
 emp1=Company('Ayush','EMP1042',100000)
 ##print(emp1.name,emp1.empid,emp1.empsal)
