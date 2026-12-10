@@ -15,6 +15,6 @@ emp2=Company('Arjit','EMP6969',500000)
 print(emp2.name,emp2.empid,emp2.empsal)
 
 ## Types of methods
-## 1. object method - method that is use to access and modified the object member 
+## 1. object method - method that is use to access and modified the object member .
 ## 2. class method
 ## 3. static method 
