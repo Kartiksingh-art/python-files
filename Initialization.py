@@ -9,4 +9,4 @@ class Company:
         self.empid=empid
         self.empsal=empsal
 
-emp1
+emp1=
