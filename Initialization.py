@@ -28,4 +28,4 @@ emp2.display()
 ## 3. static method -> 
 
 ## for creating the class method we need @classmethod as a decorator.
-## Decorator are the function that is use to create extra information to the main tasks without modifi
+## Decorator are the function that is use to create extra information to the main tasks without modifing
