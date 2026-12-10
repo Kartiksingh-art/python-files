@@ -14,7 +14,7 @@ class Company:
 
     @classmethod
     def dcm(cls):
-        print(cls.Comp_name)
+        print(cls.Comp_name,cl)
 
 
 emp1=Company('Ayush','EMP1042',100000)
