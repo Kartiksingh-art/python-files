@@ -10,4 +10,4 @@ class Company:
         self.empsal=empsal
 
 emp1=Company('Ayush','EMP1042',100000)
-print(emp1.name)
+print(emp1.name,emp)
