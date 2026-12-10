@@ -2,4 +2,4 @@
 ## 
 class Company:
     Company_name = 'Google'
-    com
+    comp
