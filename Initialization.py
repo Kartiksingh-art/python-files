@@ -5,4 +5,4 @@ class Company:
     comp_loc='USA'
     comp_type='IT'
     def __init__(self,name,empid,empsal):
-        
+        self.name
