@@ -13,7 +13,7 @@ class Company:
         self.empsal=new_sale
 
     def bonus(self,bonus_per):
-        bonus_money=(self.sal*bonus_per)/100
+        bonus_money=(self.*bonus_per)/100
         self.sal=self.cal_sal(self.bal,bonus_money)
 
     @staticmethod
