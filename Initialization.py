@@ -9,17 +9,22 @@ class Company:
         self.empsal=empsal
     def display(self):
         print(self.name,self.empid,self.empsal)
-        
+    def up_sal(self,new_sale):
+        self.empsal=new_sale
+
 
 emp1=Company('Ayush','EMP1042',100000)
 ##print(emp1.name,emp1.empid,emp1.empsal)
 emp2=Company('Arjit','EMP6969',500000)
 ##print(emp2.name,emp2.empid,emp2.empsal)
-
-emp2.display()
 emp1.display()
+emp2.up_sal(2000000)
+emp2.display()
+
 
 ## Types of methods
 ## 1. object method -> method that is use to access and modified the object members that method is know as object method.
-## 2. class method 
-## 3. static method 
+## 2. class method -> method that is use to access and modified the class members that method is know as class method.
+## 3. static method -> 
+
+## for creating the class method we need @classmethod as a decorator.
