@@ -28,4 +28,4 @@ emp2.display()
 ## 3. static method -> 
 
 ## for creating the class method we need @classmethod as a decorator.
-## 
+## Dec
