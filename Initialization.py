@@ -13,6 +13,7 @@ class Company:
         self.empsal=new_sale
 
     @classmethod
+    
 
 
 emp1=Company('Ayush','EMP1042',100000)
