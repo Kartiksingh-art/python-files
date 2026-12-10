@@ -13,7 +13,7 @@ class Company:
         self.empsal=new_sale
 
     @classmethod
-    def 
+    def dcm
 
 
 emp1=Company('Ayush','EMP1042',100000)
