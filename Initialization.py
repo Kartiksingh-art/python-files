@@ -12,6 +12,8 @@ class Company:
     def up_sal(self,new_sale):
         self.empsal=new_sale
 
+    
+
 
 emp1=Company('Ayush','EMP1042',100000)
 ##print(emp1.name,emp1.empid,emp1.empsal)
