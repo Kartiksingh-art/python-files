@@ -35,7 +35,7 @@ emp2.dcm()
 ## 1. object method -> method that is use to access and modified the object members that method is know as object method.
 ## 2. class method -> method that is use to access and modified the class members that method is know as class method.
 ## 3. static method -> method that is suporting method for the both method.
-## for creating the starting method we need @staticmethod
+## for creating the starting method we need @staticmethod as a deco
 
 ## for creating the class method we need @classmethod as a decorator.
 ## Decorator are the function that is use to create extra information to the main tasks without modifing it.
