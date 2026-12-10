@@ -16,7 +16,7 @@ class Company:
 
     @staticmethod
     def cal_bonus(a,b):
-        
+        re
 
 
     @classmethod
