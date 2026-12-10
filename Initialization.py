@@ -9,4 +9,4 @@ class Company:
         self.empid=empid
         self.empsal=empsal
 
-emp1=Company('Ayush','EMP1042')
+emp1=Company('Ayush','EMP1042',)
