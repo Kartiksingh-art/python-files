@@ -12,7 +12,9 @@ class Company:
         print(self.name,self.empid,self.empsal)
 
 emp1=Company('Ayush','EMP1042',100000)
+print(emp1.name,emp1.empid,emp1.empsal)
 emp2=Company('Arjit','EMP6969',500000)
+print(emp2.name,emp2.empid,emp2.empsal)
 
 ## Types of methods
 ## 1. object method -> method that is use to access and modified the object members that method is know as object method.
