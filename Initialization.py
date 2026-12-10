@@ -12,7 +12,7 @@ class Company:
     def up_sal(self,new_sale):
         self.empsal=new_sale
 
-    @class
+    @classme
 
 
 emp1=Company('Ayush','EMP1042',100000)
