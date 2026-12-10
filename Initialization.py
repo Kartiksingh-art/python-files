@@ -16,7 +16,7 @@ class Company:
     def dcm(cls):
         print(cls.Comp_name,cls.comp_type,cls.comp_loc)
     @classmethod
-    def chg_loc(cls,new)
+    def chg_loc(cls,new_loc)
 
 emp1=Company('Ayush','EMP1042',100000)
 ##print(emp1.name,emp1.empid,emp1.empsal)
