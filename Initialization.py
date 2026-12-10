@@ -16,4 +16,5 @@ print(emp2.name,emp2.empid,emp2.empsal)
 
 ## Types of methods
 ## 1. object method
-## 2. 
+## 2. class method
+## 3. static method
