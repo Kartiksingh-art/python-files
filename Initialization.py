@@ -24,7 +24,7 @@ emp2=Company('Arjit','EMP6969',500000)
 ##emp1.display()
 ##emp2.up_sal(2000000)
 ##emp2.display()
-emp1.display
+emp1.display()
 
 ## Types of methods
 ## 1. object method -> method that is use to access and modified the object members that method is know as object method.
