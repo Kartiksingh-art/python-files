@@ -1,5 +1,5 @@
 ## Initilization : the method that is use to initilize the object number inside the class,its is called constructin 
 ## 
 class Company:
-    Company_name = 'Google'
+    Comp_name = 'Google'
     comp_loc='USA'
