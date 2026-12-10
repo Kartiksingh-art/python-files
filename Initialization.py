@@ -41,7 +41,17 @@ emp2=Company('Arjit','EMP6969',500000)
 emp1.dcm()
 emp2.chg_loc('delhi')
 emp2.dcm()
+emp1=Company('Ayush','EMP1042',1000000)
+emp2=Company('Arjit','EMP6969',500000)
 
+emp1.display()
+emp1.bonus(5)
+emp1.display()
+# emp2.display()
+# emp2.up_sal(2000000)
+# emp2.display()
+# emp1.dcm()
+# emp1.chg_loc('Delhi')
 
 ## Types of methods
 ## 1. object method -> method that is use to access and modified the object members that method is know as object method.
