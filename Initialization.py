@@ -1,1 +1,1 @@
-## Initilization : 
+## Initilization : the method
