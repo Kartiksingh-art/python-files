@@ -11,6 +11,7 @@ class Company:
         print(self.name,self.empid,self.empsal)
     def up_sal(self,new_sale):
         self.empsal=new_sale
+        
 
     @classmethod
     def dcm(cls):
