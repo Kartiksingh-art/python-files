@@ -8,4 +8,5 @@ class Company:
         self.name = name
         self.empid=empid
         self.empsal=empsal
+
         
