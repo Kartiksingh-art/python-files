@@ -7,4 +7,4 @@ class Company:
     def __init__(self,name,empid,empsal):
         self.name = name
         self.empid=empid
-        sel
+        self.
