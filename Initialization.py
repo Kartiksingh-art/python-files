@@ -26,6 +26,7 @@ emp2=Company('Arjit','EMP6969',500000)
 ##emp2.display()
 emp1.dcm()
 
+
 ## Types of methods
 ## 1. object method -> method that is use to access and modified the object members that method is know as object method.
 ## 2. class method -> method that is use to access and modified the class members that method is know as class method.
