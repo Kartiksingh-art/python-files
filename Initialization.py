@@ -4,4 +4,4 @@ class Company:
     Comp_name = 'Google'
     comp_loc='USA'
     comp_type='IT'
-    def__init__(self,name,em)
+    def__init__(self,name,empid)
