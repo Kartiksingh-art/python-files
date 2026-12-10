@@ -1,1 +1,1 @@
-## Initilization : the method that is use to int
+## Initilization : the method that is use to initil
