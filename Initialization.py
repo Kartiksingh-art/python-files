@@ -15,7 +15,7 @@ class Company:
     def bonus(self,bonus_per):
 
     @staticmethod
-    
+    def cal_
 
     @classmethod
     def dcm(cls):
