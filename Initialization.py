@@ -6,4 +6,5 @@ class Company:
     comp_type='IT'
     def __init__(self,name,empid,empsal):
         self.name = name
-        self.empid
+        self.empid=empid
+        
