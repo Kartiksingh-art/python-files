@@ -2,4 +2,4 @@
 ## 
 class Company:
     Company_name = 'Google'
-    comp_
+    comp_loc
