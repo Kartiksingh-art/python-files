@@ -6,4 +6,4 @@ def bubble_sort(l):
     return l 
 
 bubble_sort([2,3,4,1])
-print(le)
+print(l)
