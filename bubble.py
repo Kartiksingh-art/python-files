@@ -1,3 +1,3 @@
 def bubble_sort(l):
     for i in range(0,len(l)):
-        for j in range(0,len)
+        for j in range(0,len())
