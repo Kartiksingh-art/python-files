@@ -10,3 +10,4 @@ print(bubble_sort)
 
 def chk_pali(n):
     temp=n
+    re
