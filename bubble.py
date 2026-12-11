@@ -1,2 +1,2 @@
 def bubble_sort(l):
-    for i 
+    for i in range()
