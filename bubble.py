@@ -11,4 +11,4 @@ print(bubble_sort)
 def chk_pali(n):
     temp=n
     rev=0
-    while n
+    while n>0
