@@ -8,4 +8,4 @@ def bubble_sort(l):
 bubble_sort([2,3,4,1])
 print(bubble_sort)
 
-def chk_
+def chk_pali()
