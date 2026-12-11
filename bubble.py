@@ -17,3 +17,4 @@ def chk_pali(n):
         n=n/10
     if rev==temp:
         return True
+    return
