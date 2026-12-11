@@ -5,4 +5,4 @@ def bubble_sort(l):
                 l[j],l[j+1],l[j]
     return l 
 
-bubble_sort()
+bubble_sort([])
