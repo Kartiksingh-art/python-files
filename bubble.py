@@ -14,4 +14,4 @@ def chk_pali(n):
     while n>0:
         id = n%10
         rev=rev*10+id
-        
+        n=
