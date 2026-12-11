@@ -16,4 +16,4 @@ def chk_pali(n):
         rev=rev*10+id
         n=n/10
     if rev==temp:
-        return
+        return True
