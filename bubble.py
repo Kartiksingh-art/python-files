@@ -15,4 +15,4 @@ def chk_pali(n):
         id = n%10
         rev=rev*10+id
         n=n/10
-    if
+    if rev==
