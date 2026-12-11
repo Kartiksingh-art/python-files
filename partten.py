@@ -3,4 +3,4 @@ for i in range(1,6):
         if i==j:
             print('*',end='')
         elif i>j:
-            print(chr(64+j))
+            print(chr(64+j),end=' ')
