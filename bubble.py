@@ -1,4 +1,4 @@
 def bubble_sort(l):
     for i in range(0,len(l)):
         for j in range(0,len(l)-i-1):
-            if l[j]>l[]
+            if l[j]>l[j]
