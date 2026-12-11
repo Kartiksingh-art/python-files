@@ -12,4 +12,4 @@ def chk_pali(n):
     temp=n
     rev=0
     while n>0:
-        id = n
+        id = n%
