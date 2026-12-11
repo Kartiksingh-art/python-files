@@ -5,4 +5,4 @@ for i in range(1,6):
         elif i>j:
             print(chr(64+j),end='')
         else:
-            print()
+            print(j-)
