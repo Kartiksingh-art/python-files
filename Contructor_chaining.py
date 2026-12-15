@@ -5,4 +5,5 @@
 # parent_class_name.__init__(self,args): 
 
 class Vechile:
-    def __
+    def __iadd__(self, other):
+        pass
