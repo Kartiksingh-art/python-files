@@ -1,1 +1,1 @@
-# contructor chaining : calling or invoking the contructor of parent class inside the contructor of child class that is called contructor chaining
+# contructor chaining : calling or invoking the contructor of parent class inside the contructor of child class that is called contructor chaining.
