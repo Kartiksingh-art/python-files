@@ -18,4 +18,4 @@ class Bike(Vechile):
     def dis_bike_details(self):
         print(self.veh_num,self.veh_type,self.bike_name,self.bike_model)
 
-b1 =('MP20NM2345','Petrol','Royal Enfield')
+b1 =('MP20NM2345','Petrol','Royal Enfield',)
