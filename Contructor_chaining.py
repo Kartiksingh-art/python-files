@@ -5,5 +5,5 @@
 # parent_class_name.__init__(self,args): 
 
 class Vechile:
-    def __init__(self, ):
+    def __init__(self, veh_num,):
         pass
