@@ -10,6 +10,6 @@ class Vechile:
         self.veh_type=veh_type
 
 class Bike(Vechile):
-    def __init__(self, bike_num, bike_type):
+    def __init__(self, bike_num, bike_model):
         super().__init__(veh_num, veh_type)
 
