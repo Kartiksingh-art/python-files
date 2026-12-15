@@ -9,4 +9,4 @@ class Vechile:
         self.veh_num=veh_num
         self.veh_type=veh_type
 
-
+class 
