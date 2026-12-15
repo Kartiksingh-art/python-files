@@ -15,5 +15,5 @@ class Bike(Vechile):
         self.bike_model=bike_model
 
 def dis_bike_details(self):
-    print(self.veh_num,self.veh_type,self.bike_name,)
+    print(self.veh_num,self.veh_type,self.bike_name,self.)
 
