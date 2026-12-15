@@ -11,7 +11,7 @@ class Vechile:
 
 class Bike(Vechile):
     def __init__(self, veh_num,veh_type,bike_name, bike_model):
-        super
+        super.
         self.bike_name=bike_name
         self.bike_model=bike_model
 
