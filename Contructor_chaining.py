@@ -1,1 +1,1 @@
-# contructor chaining : calling or invoking the contructor of parent class in
+# contructor chaining : calling or invoking the contructor of parent class inside the contructor of 
