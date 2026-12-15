@@ -14,5 +14,5 @@ class Bike(Vechile):
         self.bike_name=bike_name
         self.bike_model=bike_model
 
-def dis_bike_
+def dis_bike_de
 
