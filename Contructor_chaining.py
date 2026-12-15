@@ -6,4 +6,4 @@
 
 class Vechile:
     def __init__(self, veh_num,veh_type,):
-        self.veh_numveh_num=veh_num
+        self.veh_num=veh_num
