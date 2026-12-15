@@ -7,3 +7,4 @@
 class Vechile:
     def __init__(self, veh_num,veh_type,):
         self.veh_num=veh_num
+        
