@@ -12,4 +12,5 @@ class Vechile:
 class Bike(Vechile):
     def __init__(self, bike_name, bike_model):
         self.bike_name=bike_name
+        self.b
 
