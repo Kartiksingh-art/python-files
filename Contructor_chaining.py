@@ -1,1 +1,1 @@
-# contructor chaining : call or invo
+# contructor chaining : call or invoking
