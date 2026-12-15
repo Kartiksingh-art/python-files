@@ -11,5 +11,5 @@ class Vechile:
 
 class Bike(Vechile):
     def __init__(self, bike_num, bike_model):
-        
+        sel
 
