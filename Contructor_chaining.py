@@ -10,5 +10,5 @@ class Vechile:
         self.veh_type=veh_type
 
 class Bike(Vechile):
-    def
+    def __
 
