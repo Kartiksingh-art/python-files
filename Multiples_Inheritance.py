@@ -4,4 +4,4 @@
 class Animals:
     def eat(self):
         print('Animal can eat')
-    def se
+    def sleep
