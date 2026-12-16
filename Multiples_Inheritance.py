@@ -8,4 +8,4 @@ class Animals:
         print('Animal can sleep')
     def move(self):
         print('Animal can move')
-    
+
