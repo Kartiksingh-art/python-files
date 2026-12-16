@@ -6,3 +6,4 @@ class Animals:
         print('Animal can eat')
     def sleep(self):
         print('Animal can sleep')
+        
