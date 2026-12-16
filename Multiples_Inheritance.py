@@ -3,4 +3,4 @@
 
 class Animals:
     def eat(self):
-        print
+        print()
