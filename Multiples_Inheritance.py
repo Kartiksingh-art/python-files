@@ -1,1 +1,1 @@
-# Inheritance the properties from multiple parent class into the single child 
+# Inheritance the properties from multiple parent class into the single child class.
