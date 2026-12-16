@@ -12,3 +12,4 @@ class Animals:
 dog = Animals()
 dog.eat()
 dog.sleep()
+dog.move()
