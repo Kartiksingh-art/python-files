@@ -9,4 +9,4 @@ class Animals:
     def move(self):
         print('Animal can move')
 
-dog
+dog = Animals
