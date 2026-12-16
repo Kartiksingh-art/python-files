@@ -7,4 +7,4 @@ class Animals:
     def sleep(self):
         print('Animal can sleep')
     def move(self):
-        print()
+        print('Animal can move')
