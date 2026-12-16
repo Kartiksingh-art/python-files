@@ -2,4 +2,4 @@
 # inheritaned from single parent class  .
 
 class Animals:
-    def
+    def 
