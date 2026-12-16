@@ -1,1 +1,1 @@
-# Inheritance 
+# Inheritance the properties from multiple 
