@@ -1,4 +1,5 @@
 # Inheritance the properties from multiple parent class into the single child class.
 # inheritaned from single parent class  .
 
-class 
+class Animals:
+    
