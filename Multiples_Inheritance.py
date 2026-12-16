@@ -10,4 +10,4 @@ class Animals:
         print('Animal can move')
 
 dog = Animals()
-dog
+dog.eat()
