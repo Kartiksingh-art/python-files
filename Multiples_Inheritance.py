@@ -2,4 +2,5 @@
 # inheritaned from single parent class  .
 
 class Animals:
-    def ea
+    def eat(self):
+        
