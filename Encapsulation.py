@@ -12,4 +12,4 @@ class Demo:
         print(self.s)
 
 print(ob1.s)
-ob1.displa
+ob1.display()
