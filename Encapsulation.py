@@ -9,4 +9,5 @@
 class Demo:
     s = 'Sum'
     def display(self):
-        print(se)
+        print(self.s)
+        
