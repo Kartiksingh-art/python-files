@@ -18,4 +18,4 @@ class ATM:
     atmloc = 'Railway station'
     _atmlocpin='1234455667'
     def display(self):
-        print(self.atmname,self.atm)
+        print(self.atmname,self.atmloc)
