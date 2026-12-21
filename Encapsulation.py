@@ -1,1 +1,1 @@
-# Encapsulation there are 3 type of ac
+# Encapsulation there are 3 type of access modi
