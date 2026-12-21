@@ -17,4 +17,5 @@ class ATM:
     atmname='sbi ATM'
     atmloc = 'Railway station'
     _atmlocpin='1234455667'
-    def display(self)
+    def display(self):
+        
