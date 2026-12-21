@@ -10,6 +10,6 @@ class Demo:
     s = 'Sum'
     def display(self):
         print(self.s)
-
+ob1 = 
 print(ob1.s)
 ob1.display()
