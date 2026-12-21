@@ -1,1 +1,1 @@
-# Encapsulation there are 
+# Encapsulation there are 3 type of ac
