@@ -16,4 +16,4 @@ ob1.display()
 class ATM:
     atmname='sbi ATM'
     atmloc = 'Railway station'
-    _atm
+    _atmlocpic
