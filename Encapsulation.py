@@ -8,3 +8,4 @@
 
 class Demo:
     s = 'Sum'
+    def
