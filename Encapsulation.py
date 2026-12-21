@@ -15,4 +15,4 @@ print(ob1.s)
 ob1.display()
 class ATM:
     atmname='sbi ATM'
-    atmloc = 'Railway stat'
+    atmloc = 'Railway station'
