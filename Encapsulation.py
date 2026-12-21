@@ -7,4 +7,4 @@
 # single under score in begnning to make data member as a protected data member.
 
 class Demo:
-    s = ''
+    s = 'Sum'
