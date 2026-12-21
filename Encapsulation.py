@@ -3,4 +3,4 @@
 # protected AM
 # private AM
 
-# by default all the data memm
+# by default all the data members 
