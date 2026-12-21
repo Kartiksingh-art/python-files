@@ -21,4 +21,4 @@ class ATM:
         print(self.atmname,self.atmloc)
         print(self._atmlocpin)
 ob1 = ATM
-print(ob1)
+print(ob1._atmlocpin)
