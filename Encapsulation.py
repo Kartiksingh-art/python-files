@@ -11,4 +11,4 @@ class Demo:
     def display(self):
         print(self.s)
 
-printob1.s
+print(ob1.s
