@@ -11,3 +11,4 @@ class Demo:
     def display(self):
         print(self.s)
 
+ob1
