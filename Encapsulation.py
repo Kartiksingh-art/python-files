@@ -22,3 +22,4 @@ class ATM:
         print(self._atmlocpin)
 ob1 = ATM
 print(ob1._atmlocpin)
+ob1.display
