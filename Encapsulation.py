@@ -13,4 +13,5 @@ class Demo:
 ob1 = Demo()
 print(ob1.s)
 ob1.display()
-class ATM
+class ATM:
+    
