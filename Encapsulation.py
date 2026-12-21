@@ -4,4 +4,4 @@
 # private AM
 
 # by default all the data members is public 
-# single under score in begnning to make data member as a pro
+# single under score in begnning to make data member as a protected 
