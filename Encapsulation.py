@@ -20,3 +20,4 @@ class ATM:
     def display(self):
         print(self.atmname,self.atmloc)
         print(self._atmlocpin)
+ob1 = ATM
