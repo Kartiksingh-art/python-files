@@ -10,4 +10,4 @@ class Demo:
     s = 'Sum'
     def display(self):
         print(self.s)
-        
+
