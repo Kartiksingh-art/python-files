@@ -8,4 +8,5 @@
 
 class Demo:
     s = 'Sum'
-    def display(self)
+    def display(self):
+        
