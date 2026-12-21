@@ -84,7 +84,7 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 440px;
+      max-width: 490px;
       background: var(--surface);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
@@ -291,9 +291,9 @@
 
     .board {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      gap: 8px;
       width: 100%;
       height: 100%;
     }
@@ -302,7 +302,7 @@
       position: relative;
       border: 1px solid var(--surface-border);
       background: var(--cell-bg);
-      border-radius: 18px;
+      border-radius: 12px;
       cursor: pointer;
       display: grid;
       place-items: center;
@@ -404,7 +404,7 @@
     }
 
     .win-line-svg line {
-      stroke-width: 8;
+      stroke-width: 6;
       stroke-linecap: round;
       stroke-dasharray: 450;
       stroke-dashoffset: 450;
@@ -464,7 +464,7 @@
     <header class="header">
       <div class="title-group">
         <h1>Tic-Tac-Toe</h1>
-        <p>Neon Glass Edition</p>
+        <p>Neon Glass · 6×6 (4 in a row)</p>
       </div>
       <button id="sound-toggle" class="icon-btn" title="Toggle sound" aria-label="Toggle sound">
         <svg id="sound-icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -526,25 +526,34 @@
   </main>
 
   <script>
-    const WIN_LINES = [
-      [0, 1, 2], [3, 4, 5], [6, 7, 8],
-      [0, 3, 6], [1, 4, 7], [2, 5, 8],
-      [0, 4, 8], [2, 4, 6]
-    ];
+    const GRID_SIZE = 6;
+    const TOTAL_CELLS = GRID_SIZE * GRID_SIZE;
+    const WIN_LEN = 4;
 
-    // Coordinates in a 300x300 viewBox for winning line strike-through
-    const LINE_COORDS = [
-      [25, 48, 275, 48],
-      [25, 150, 275, 150],
-      [25, 252, 275, 252],
-      [48, 25, 48, 275],
-      [150, 25, 150, 275],
-      [252, 25, 252, 275],
-      [28, 28, 272, 272],
-      [272, 28, 28, 272]
-    ];
+    function generateWinLines(size, winLen) {
+      const lines = [];
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (c + winLen <= size) {
+            lines.push(Array.from({ length: winLen }, (_, k) => r * size + c + k));
+          }
+          if (r + winLen <= size) {
+            lines.push(Array.from({ length: winLen }, (_, k) => (r + k) * size + c));
+          }
+          if (r + winLen <= size && c + winLen <= size) {
+            lines.push(Array.from({ length: winLen }, (_, k) => (r + k) * size + c + k));
+          }
+          if (r + winLen <= size && c - winLen + 1 >= 0) {
+            lines.push(Array.from({ length: winLen }, (_, k) => (r + k) * size + c - k));
+          }
+        }
+      }
+      return lines;
+    }
 
-    let board = Array(9).fill(null);
+    const WIN_LINES = generateWinLines(GRID_SIZE, WIN_LEN);
+
+    let board = Array(TOTAL_CELLS).fill(null);
     let currentPlayer = "X";
     let mode = "ai"; // "ai" | "pvp"
     let difficulty = "hard"; // "easy" | "medium" | "hard"
@@ -607,7 +616,7 @@
 
     function buildBoard() {
       boardEl.innerHTML = "";
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < TOTAL_CELLS; i++) {
         const btn = document.createElement("button");
         btn.className = "cell";
         btn.setAttribute("aria-label", `Square ${i + 1}`);
@@ -684,15 +693,24 @@
 
     function getWinner(b) {
       for (let i = 0; i < WIN_LINES.length; i++) {
-        const [a, bIdx, c] = WIN_LINES[i];
-        if (b[a] && b[a] === b[bIdx] && b[a] === b[c]) {
-          return { winner: b[a], line: WIN_LINES[i], lineIndex: i };
+        const line = WIN_LINES[i];
+        const first = b[line[0]];
+        if (first && line.every(idx => b[idx] === first)) {
+          return { winner: first, line };
         }
       }
       return null;
     }
 
-    function finishGame({ winner, line, lineIndex }) {
+    function cellCenter(idx) {
+      const step = 300 / GRID_SIZE;
+      return [
+        ((idx % GRID_SIZE) + 0.5) * step,
+        (Math.floor(idx / GRID_SIZE) + 0.5) * step
+      ];
+    }
+
+    function finishGame({ winner, line }) {
       gameOver = true;
       scores[winner]++;
       scoreXEl.textContent = scores.X;
@@ -703,7 +721,8 @@
         boardEl.children[i].classList.add("win-cell", winner.toLowerCase());
       });
 
-      const [x1, y1, x2, y2] = LINE_COORDS[lineIndex];
+      const [x1, y1] = cellCenter(line[0]);
+      const [x2, y2] = cellCenter(line[line.length - 1]);
       const stroke = winner === "X" ? "#38bdf8" : "#fb7185";
       winLineSvg.innerHTML = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" style="filter: drop-shadow(0 0 10px ${stroke});" />`;
 
@@ -738,7 +757,7 @@
         clearTimeout(aiTimeout);
         aiTimeout = null;
       }
-      board = Array(9).fill(null);
+      board = Array(TOTAL_CELLS).fill(null);
       currentPlayer = mode === "ai" ? "O" : "X";
       gameOver = false;
       aiThinking = false;
@@ -774,13 +793,80 @@
       return bestMinimaxMove();
     }
 
+    function candidateMoves(b) {
+      const occupied = [];
+      for (let i = 0; i < TOTAL_CELLS; i++) {
+        if (b[i] !== null) occupied.push(i);
+      }
+      if (occupied.length === 0) return [14, 15, 20, 21];
+
+      const near = new Set();
+      for (const idx of occupied) {
+        const r0 = Math.floor(idx / GRID_SIZE);
+        const c0 = idx % GRID_SIZE;
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const r = r0 + dr;
+            const c = c0 + dc;
+            if (r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) {
+              const n = r * GRID_SIZE + c;
+              if (b[n] === null) near.add(n);
+            }
+          }
+        }
+      }
+      return near.size > 0 ? Array.from(near) : availableMoves(b);
+    }
+
+    function findImmediateWin(b, player, moves) {
+      for (const m of moves) {
+        b[m] = player;
+        const won = getWinner(b)?.winner === player;
+        b[m] = null;
+        if (won) return m;
+      }
+      return -1;
+    }
+
+    function evaluateBoard(b) {
+      let score = 0;
+      for (const line of WIN_LINES) {
+        let oCount = 0;
+        let xCount = 0;
+        for (const idx of line) {
+          if (b[idx] === "O") oCount++;
+          else if (b[idx] === "X") xCount++;
+        }
+        if (oCount > 0 && xCount > 0) continue;
+        if (oCount === 3) score += 120;
+        else if (oCount === 2) score += 14;
+        else if (oCount === 1) score += 2;
+        else if (xCount === 3) score -= 140;
+        else if (xCount === 2) score -= 16;
+        else if (xCount === 1) score -= 2;
+      }
+      return score;
+    }
+
     function bestMinimaxMove() {
-      if (availableMoves(board).length === 9) return 4;
+      const moves = candidateMoves(board);
+      if (availableMoves(board).length === TOTAL_CELLS) {
+        const centers = [14, 15, 20, 21];
+        return centers[Math.floor(Math.random() * centers.length)];
+      }
+
+      const winMove = findImmediateWin(board, "O", moves);
+      if (winMove !== -1) return winMove;
+
+      const blockMove = findImmediateWin(board, "X", moves);
+      if (blockMove !== -1) return blockMove;
+
+      const maxDepth = difficulty === "medium" ? 2 : 3;
       let bestScore = -Infinity;
-      let bestMove = -1;
-      for (const move of availableMoves(board)) {
+      let bestMove = moves[0];
+      for (const move of moves) {
         board[move] = "O";
-        const score = minimax(board, 0, false);
+        const score = minimax(board, 1, false, -Infinity, Infinity, maxDepth);
         board[move] = null;
         if (score > bestScore) {
           bestScore = score;
@@ -790,25 +876,30 @@
       return bestMove;
     }
 
-    function minimax(b, depth, isMax) {
+    function minimax(b, depth, isMax, alpha, beta, maxDepth) {
       const win = getWinner(b);
-      if (win) return win.winner === "O" ? 10 - depth : depth - 10;
-      if (b.every(c => c !== null)) return 0;
+      if (win) return win.winner === "O" ? 10000 - depth : depth - 10000;
+      if (depth >= maxDepth || b.every(c => c !== null)) return evaluateBoard(b);
 
+      const moves = candidateMoves(b);
       if (isMax) {
         let best = -Infinity;
-        for (const m of availableMoves(b)) {
+        for (const m of moves) {
           b[m] = "O";
-          best = Math.max(best, minimax(b, depth + 1, false));
+          best = Math.max(best, minimax(b, depth + 1, false, alpha, beta, maxDepth));
           b[m] = null;
+          alpha = Math.max(alpha, best);
+          if (beta <= alpha) break;
         }
         return best;
       } else {
         let best = Infinity;
-        for (const m of availableMoves(b)) {
+        for (const m of moves) {
           b[m] = "X";
-          best = Math.min(best, minimax(b, depth + 1, true));
+          best = Math.min(best, minimax(b, depth + 1, true, alpha, beta, maxDepth));
           b[m] = null;
+          beta = Math.min(beta, best);
+          if (beta <= alpha) break;
         }
         return best;
       }
