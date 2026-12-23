@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNO — Offline Friends Edition</title>
+  <style>
+    :root {
+      --bg-outer: #071318;
+      --table-center: #0f3b32;
+      --table-edge: #071f1c;
+      --glass: rgba(10, 22, 26, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+
+      --uno-red: #ef4444;
+      --uno-red-dark: #991b1b;
+      --uno-blue: #3b82f6;
+      --uno-blue-dark: #1d4ed8;
+      --uno-green: #22c55e;
+      --uno-green-dark: #15803d;
+      --uno-yellow: #facc15;
+      --uno-yellow-dark: #ca8a04;
+      --uno-wild: #18181b;
+      --accent: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(ellipse at 50% 42%, var(--table-center) 0%, var(--table-edge) 62%, var(--bg-outer) 100%);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Subtle felt table ring */
+    .table-ring {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(92vw, 960px);
+      height: min(74vh, 620px);
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 20px;
+      background: rgba(5, 14, 17, 0.72);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      font-weight: 900;
+      font-style: italic;
+      font-size: 1.35rem;
+      letter-spacing: -0.04em;
+      padding: 2px 11px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ef4444, #facc15 55%, #ef4444);
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+      transform: rotate(-4deg);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .pill-btn:hover { color: var(--text-main); }
+    .pill-btn.active {
+      background: rgba(250, 204, 21, 0.2);
+      color: #fde68a;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.18);
+    }
+
+    .icon-btn {
+      height: 33px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.muted { opacity: 0.55; }
+
+    /* Rule reminder ribbon */
+    .rule-banner {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #fde68a;
+      background: rgba(250, 204, 21, 0.08);
+      border-bottom: 1px solid rgba(250, 204, 21, 0.16);
+      padding: 5px 14px;
+      font-weight: 600;
+    }
+
+    /* Main Arena */
+    .game-shell {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Opponents / Players Strip */
+    .players-strip {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .player-badge {
+      min-width: 138px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .player-badge.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.28);
+      transform: translateY(-2px);
+    }
+
+    .player-badge.uno-alert {
+      border-color: #ef4444;
+      animation: unoPulse 0.9s ease-in-out infinite;
+    }
+
+    @keyframes unoPulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.35); }
+      50% { box-shadow: 0 0 26px rgba(239, 68, 68, 0.7); }
+    }
+
+    .player-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .player-name {
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .player-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .card-count-pill {
+      min-width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      font-weight: 900;
+    }
+
+    /* Center Table */
+    .center-table {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 8px 0;
+    }
+
+    .piles-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    .pile-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .pile-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: rgba(248, 250, 252, 0.7);
+      font-weight: 700;
+    }
+
+    .direction-orb {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dir-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 1.55rem;
+      color: var(--accent);
+      transition: transform 0.35s ease;
+    }
+
+    .active-color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .color-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    /* Status Message */
+    .status-box {
+      text-align: center;
+      padding: 8px 18px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      max-width: 560px;
+    }
+
+    .status-main {
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .status-main.penalty {
+      color: #fca5a5;
+    }
+
+    .status-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Action Buttons under center */
+    .turn-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-height: 38px;
+    }
+
+    .btn-primary, .btn-danger, .btn-uno, .btn-secondary {
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 9px 18px;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.35);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.55);
+      animation: penaltyBounce 0.9s ease-in-out infinite;
+    }
+
+    @keyframes penaltyBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .btn-uno {
+      background: linear-gradient(135deg, #facc15, #f97316);
+      color: #111827;
+      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.45);
+      letter-spacing: 0.04em;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-primary:hover, .btn-danger:hover, .btn-uno:hover, .btn-secondary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    /* UNO Card Styling */
+    .uno-card {
+      width: 92px;
+      height: 136px;
+      border-radius: 14px;
+      border: 4px solid #ffffff;
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      user-select: none;
+      flex-shrink: 0;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, opacity 0.18s ease, filter 0.18s ease;
+    }
+
+    .uno-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.28) 0%, transparent 45%, rgba(0,0,0,0.16) 100%);
+      pointer-events: none;
+    }
+
+    .uno-card .card-oval {
+      width: 82%;
+      height: 62%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.96);
+      transform: rotate(-22deg);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .uno-card .card-center {
+      transform: rotate(22deg);
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .uno-card .card-center.small-text {
+      font-size: 1.45rem;
+    }
+
+    .uno-card .corner {
+      position: absolute;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+      line-height: 1;
+    }
+
+    .uno-card .corner.tl { top: 6px; left: 7px; }
+    .uno-card .corner.br { bottom: 6px; right: 7px; transform: rotate(180deg); }
+
+    /* Colors */
+    .uno-card.red    { background: linear-gradient(145deg, var(--uno-red), var(--uno-red-dark)); }
+    .uno-card.red .card-center { color: var(--uno-red-dark); }
+
+    .uno-card.blue   { background: linear-gradient(145deg, var(--uno-blue), var(--uno-blue-dark)); }
+    .uno-card.blue .card-center { color: var(--uno-blue-dark); }
+
+    .uno-card.green  { background: linear-gradient(145deg, var(--uno-green), var(--uno-green-dark)); }
+    .uno-card.green .card-center { color: var(--uno-green-dark); }
+
+    .uno-card.yellow { background: linear-gradient(145deg, var(--uno-yellow), var(--uno-yellow-dark)); }
+    .uno-card.yellow .card-center { color: #b45309; }
+    .uno-card.yellow .corner { color: #1f2937; text-shadow: none; }
+
+    .uno-card.wild {
+      background: conic-gradient(#ef4444 0deg 90deg, #3b82f6 90deg 180deg, #facc15 180deg 270deg, #22c55e 270deg 360deg);
+    }
+    .uno-card.wild .card-center { color: #111827; }
+
+    /* Back of card (Draw Pile) */
+    .uno-card.back {
+      background: linear-gradient(145deg, #1f2937, #090d16);
+      cursor: pointer;
+    }
+    .uno-card.back .card-oval {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+    .uno-card.back .card-center {
+      color: #facc15;
+      font-size: 1.45rem;
+      font-style: italic;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.45);
+    }
+    .uno-card.back.highlight {
+      box-shadow: 0 0 26px rgba(239, 68, 68, 0.75);
+      transform: translateY(-4px);
+    }
+    .uno-card.back:hover {
+      transform: translateY(-4px) scale(1.03);
+    }
+
+    .discard-card-lg {
+      width: 102px;
+      height: 150px;
+      animation: cardDrop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes cardDrop {
+      0% { transform: scale(1.22) translateY(-16px) rotate(var(--rot, 0deg)); opacity: 0.6; }
+      100% { transform: scale(1) translateY(0) rotate(var(--rot, 0deg)); opacity: 1; }
+    }
+
+    /* Player Hand Tray */
+    .hand-panel {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 12px 16px 14px;
+    }
+
+    .hand-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hand-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hand-cards {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-height: 148px;
+      padding-top: 10px;
+    }
+
+    .hand-card {
+      width: 82px;
+      height: 122px;
+      cursor: pointer;
+    }
+
+    .hand-card .card-center { font-size: 1.75rem; }
+    .hand-card .card-center.small-text { font-size: 1.25rem; }
+
+    .hand-card.playable {
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(250, 204, 21, 0.65);
+    }
+
+    .hand-card.playable:hover {
+      transform: translateY(-16px) scale(1.06);
+      z-index: 15;
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.55), 0 0 18px rgba(250, 204, 21, 0.65);
+    }
+
+    .hand-card.unplayable {
+      opacity: 0.48;
+      filter: saturate(0.65);
+      cursor: not-allowed;
+    }
+
+    /* Overlays (Pass Device / Color Picker / Winner) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 10, 14, 0.86);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .overlay.hidden { display: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(15, 29, 34, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 26px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-card h2 {
+      font-size: 1.5rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .modal-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      line-height: 1.45;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .color-pick-btn {
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      padding: 18px 12px;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.45);
+    }
+    .color-pick-btn:hover { transform: scale(1.04); filter: brightness(1.08); }
+    .color-pick-btn.red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .color-pick-btn.blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .color-pick-btn.green { background: linear-gradient(135deg, #22c55e, #15803d); }
+    .color-pick-btn.yellow { background: linear-gradient(135deg, #facc15, #ca8a04); color: #111827; text-shadow: none; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .hand-card { width: 66px; height: 98px; }
+      .hand-card .card-center { font-size: 1.35rem; }
+      .uno-card.discard-card-lg { width: 84px; height: 124px; }
+      .uno-card.back { width: 80px; height: 118px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="table-ring"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">UNO</span>
+      <span class="brand-sub">Offline Friends Edition</span>
+    </div>
+
+    <div class="topbar-controls">
+      <div id="mode-group" class="pill-group" role="group" aria-label="Player count">
+        <button class="pill-btn active" data-mode="2">2 Players</button>
+        <button class="pill-btn" data-mode="3">3 Players</button>
+        <button class="pill-btn" data-mode="4">4 Players</button>
+        <button class="pill-btn" data-mode="cpu">1P vs CPU</button>
+      </div>
+
+      <button id="sound-btn" class="icon-btn" title="Toggle sound">🔊</button>
+      <button id="new-game-btn" class="icon-btn">New Game</button>
+    </div>
+  </header>
+
+  <div class="rule-banner">
+    ⚠️ House Rule Active: <strong>NO stacking</strong> on <strong>+4</strong> or <strong>+2</strong> — you must <strong>FIRST pick 4 (or 2) cards</strong>, then you can play your <strong>+4 / +2</strong> (or any matching card) or pass!
+  </div>
+
+  <main class="game-shell">
+    <section id="players-strip" class="players-strip"></section>
+
+    <section class="center-table">
+      <div class="piles-row">
+        <div class="pile-wrap">
+          <div id="draw-pile" class="uno-card back" title="Draw a card">
+            <div class="card-oval">
+              <div class="card-center">UNO</div>
+            </div>
+          </div>
+          <span id="draw-count" class="pile-label">Draw (0)</span>
+        </div>
+
+        <div class="direction-orb">
+          <div id="dir-icon" class="dir-icon" title="Turn direction">↻</div>
+          <div id="active-color-chip" class="active-color-chip">
+            <span id="color-dot" class="color-dot"></span>
+            <span id="color-name">RED</span>
+          </div>
+        </div>
+
+        <div class="pile-wrap">
+          <div id="discard-slot"></div>
+          <span class="pile-label">Discard</span>
+        </div>
+      </div>
+
+      <div class="status-box">
+        <div id="status-main" class="status-main">Starting game...</div>
+        <div id="status-sub" class="status-sub"></div>
+      </div>
+
+      <div id="turn-actions" class="turn-actions"></div>
+    </section>
+
+    <section class="hand-panel">
+      <div class="hand-header">
+        <div class="hand-title">
+          <span id="hand-player-name">Player 1</span>
+          <span id="hand-card-count" style="font-size:0.75rem;color:var(--text-muted);font-weight:600;">(7 cards)</span>
+        </div>
+        <div id="hand-hint" style="font-size:0.74rem;color:var(--text-muted);">Tap a glowing card to play</div>
+      </div>
+      <div id="hand-cards" class="hand-cards"></div>
+    </section>
+  </main>
+
+  <!-- Pass Device Privacy Overlay -->
+  <div id="pass-overlay" class="overlay hidden">
+    <div class="modal-card">
+      <h2 id="pass-title">Pass to Player 2</h2>
+      <p id="pass-desc">Other players look away so nobody peeks at your cards!</p>
+      <button id="reveal-hand-btn" class="btn-primary" style="width:100%;padding:13px;font-size:0.98rem;">👀 Tap to Reveal My Cards</button>
+    </div>
+  </div>
+
+  <!-- Wild Color Picker Overlay -->
+  <div id="color-overlay" class="overlay hidden">
+    <div class="modal-card">
+      <h2>Choose Next Color</h2>
+      <p>Pick the active color for the next player.</p>
+      <div class="color-grid">
+        <button class="color-pick-btn red" data-color="red">Red</button>
+        <button class="color-pick-btn blue" data-color="blue">Blue</button>
+        <button class="color-pick-btn green" data-color="green">Green</button>
+        <button class="color-pick-btn yellow" data-color="yellow">Yellow</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Winner Overlay -->
+  <div id="win-overlay" class="overlay hidden">
+    <div class="modal-card">
+      <h2 id="win-title" style="color:var(--accent);">🏆 Player 1 Wins!</h2>
+      <p id="win-desc">All cards played! Ready for a rematch?</p>
+      <button id="play-again-btn" class="btn-uno" style="width:100%;padding:13px;font-size:0.98rem;">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = ["red", "blue", "green", "yellow"];
+    const COLOR_HEX = {
+      red: "#ef4444",
+      blue: "#3b82f6",
+      green: "#22c55e",
+      yellow: "#facc15"
+    };
+
+    // Game State
+    let mode = "2"; // "2" | "3" | "4" | "cpu"
+    let soundOn = true;
+    let deck = [];
+    let discard = [];
+    let players = []; // [{ name, isCpu, hand: [], saidUno: false }]
+    let currentPlayer = 0;
+    let direction = 1; // 1 = clockwise, -1 = counter-clockwise
+    let activeColor = "red";
+    let pendingDraw = 0; // Mandatory +2 or +4 penalty waiting to be drawn
+    let pendingWildCard = null;
+    let hasDrawnThisTurn = false;
+    let gameOver = false;
+    let cpuBusy = false;
+
+    // Audio
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq, dur = 0.08, type = "sine", vol = 0.07, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    }
+
+    function sfxCard() { playTone(520, 0.06, "triangle", 0.07); }
+    function sfxDraw() { playTone(300, 0.07, "sine", 0.07); }
+    function sfxPenalty() {
+      playTone(220, 0.14, "sawtooth", 0.06, 0);
+      playTone(175, 0.2, "sawtooth", 0.06, 0.11);
+    }
+    function sfxUno() {
+      playTone(587, 0.1, "triangle", 0.09, 0);
+      playTone(880, 0.18, "triangle", 0.1, 0.09);
+    }
+    function sfxWin() {
+      [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.22, "triangle", 0.09, i * 0.1));
+    }
+
+    // Confetti
+    const canvas = document.getElementById("confetti-canvas");
+    const cctx = canvas.getContext("2d");
+    let particles = [];
+    let rafId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti() {
+      const cols = ["#ef4444", "#3b82f6", "#22c55e", "#facc15", "#ffffff"];
+      particles = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        w: 7 + Math.random() * 6,
+        h: 5 + Math.random() * 5,
+        vx: (Math.random() - 0.5) * 5,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.2,
+        color: cols[Math.floor(Math.random() * cols.length)]
+      }));
+      if (!rafId) tickConfetti();
+    }
+
+    function tickConfetti() {
+      cctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.y < canvas.height + 30);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.08;
+        p.rot += p.vr;
+        cctx.save();
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cctx.restore();
+      }
+      if (particles.length) rafId = requestAnimationFrame(tickConfetti);
+      else { rafId = null; cctx.clearRect(0, 0, canvas.width, canvas.height); }
+    }
+
+    // DOM Elements
+    const playersStripEl = document.getElementById("players-strip");
+    const drawPileEl = document.getElementById("draw-pile");
+    const drawCountEl = document.getElementById("draw-count");
+    const discardSlotEl = document.getElementById("discard-slot");
+    const dirIconEl = document.getElementById("dir-icon");
+    const colorDotEl = document.getElementById("color-dot");
+    const colorNameEl = document.getElementById("color-name");
+    const statusMainEl = document.getElementById("status-main");
+    const statusSubEl = document.getElementById("status-sub");
+    const turnActionsEl = document.getElementById("turn-actions");
+    const handPlayerNameEl = document.getElementById("hand-player-name");
+    const handCardCountEl = document.getElementById("hand-card-count");
+    const handHintEl = document.getElementById("hand-hint");
+    const handCardsEl = document.getElementById("hand-cards");
+
+    const passOverlayEl = document.getElementById("pass-overlay");
+    const passTitleEl = document.getElementById("pass-title");
+    const passDescEl = document.getElementById("pass-desc");
+    const colorOverlayEl = document.getElementById("color-overlay");
+    const winOverlayEl = document.getElementById("win-overlay");
+    const winTitleEl = document.getElementById("win-title");
+    const winDescEl = document.getElementById("win-desc");
+
+    // Deck creation & shuffling
+    function buildDeck() {
+      const d = [];
+      let id = 0;
+      for (const color of COLORS) {
+        d.push({ id: id++, color, value: "0" });
+        for (let n = 1; n <= 9; n++) {
+          d.push({ id: id++, color, value: String(n) });
+          d.push({ id: id++, color, value: String(n) });
+        }
+        for (const action of ["skip", "reverse", "+2"]) {
+          d.push({ id: id++, color, value: action });
+          d.push({ id: id++, color, value: action });
+        }
+      }
+      for (let i = 0; i < 4; i++) {
+        d.push({ id: id++, color: "wild", value: "wild" });
+        d.push({ id: id++, color: "wild", value: "+4" });
+      }
+      return shuffle(d);
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function drawOneCard() {
+      if (deck.length === 0) {
+        if (discard.length <= 1) return null;
+        const top = discard.pop();
+        deck = shuffle(discard);
+        discard = [top];
+      }
+      return deck.pop();
+    }
+
+    function formatLabel(val) {
+      if (val === "skip") return "⊘";
+      if (val === "reverse") return "⇄";
+      if (val === "wild") return "W";
+      return val;
+    }
+
+    function createCardElement(card, extraClass = "") {
+      const el = document.createElement("div");
+      const label = formatLabel(card.value);
+      const small = card.value === "+2" || card.value === "+4" || card.value === "wild";
+      el.className = `uno-card ${card.color} ${extraClass}`;
+      el.innerHTML = `
+        <span class="corner tl">${label}</span>
+        <div class="card-oval">
+          <div class="card-center ${small ? "small-text" : ""}">${label}</div>
+        </div>
+        <span class="corner br">${label}</span>
+      `;
+      return el;
+    }
+
+    function topCard() {
+      return discard[discard.length - 1];
+    }
+
+    // CORE HOUSE RULE:
+    // If pendingDraw > 0 (+2 or +4 was just played), NO card may be thrown (including +2 or +4)!
+    // Player MUST first pick 2 (or 4) cards. Once drawn, pendingDraw becomes 0,
+    // and THEN they can play any matching card (including +2 / +4) or end their turn!
+    function isCardPlayable(card) {
+      if (pendingDraw > 0) return false;
+      if (card.color === "wild") return true;
+      const top = topCard();
+      return card.color === activeColor || card.value === top.value;
+    }
+
+    function startGame() {
+      deck = buildDeck();
+      discard = [];
+      direction = 1;
+      currentPlayer = 0;
+      pendingDraw = 0;
+      pendingWildCard = null;
+      hasDrawnThisTurn = false;
+      gameOver = false;
+      cpuBusy = false;
+
+      if (mode === "cpu") {
+        players = [
+          { name: "You", isCpu: false, hand: [], saidUno: false },
+          { name: "CPU Bot", isCpu: true, hand: [], saidUno: false }
+        ];
+      } else {
+        const count = Number(mode);
+        players = Array.from({ length: count }, (_, i) => ({
+          name: `Player ${i + 1}`,
+          isCpu: false,
+          hand: [],
+          saidUno: false
+        }));
+      }
+
+      // Deal 7 cards each
+      for (let i = 0; i < 7; i++) {
+        for (const p of players) p.hand.push(drawOneCard());
+      }
+
+      // First card on discard must be a number card for a clean opening
+      let starter = drawOneCard();
+      while (starter && (starter.color === "wild" || isNaN(Number(starter.value)))) {
+        deck.unshift(starter);
+        starter = drawOneCard();
+      }
+      discard.push(starter);
+      activeColor = starter.color;
+
+      passOverlayEl.classList.add("hidden");
+      colorOverlayEl.classList.add("hidden");
+      winOverlayEl.classList.add("hidden");
+
+      setStatus(`${players[currentPlayer].name}'s Turn`, "Match the color, number, or play a Wild card.");
+      render();
+    }
+
+    function setStatus(main, sub = "", isPenalty = false) {
+      statusMainEl.textContent = main;
+      statusMainEl.classList.toggle("penalty", isPenalty);
+      statusSubEl.textContent = sub;
+    }
+
+    function render() {
+      // Players strip
+      playersStripEl.innerHTML = players.map((p, idx) => {
+        const active = idx === currentPlayer && !gameOver ? "active" : "";
+        const unoAlert = p.hand.length === 1 && !p.saidUno ? "uno-alert" : "";
+        const sub = p.hand.length === 1
+          ? (p.saidUno ? "UNO called! 🔥" : "1 card left!")
+          : `${p.isCpu ? "CPU" : "Human"}`;
+        return `
+          <div class="player-badge ${active} ${unoAlert}">
+            <div class="player-meta">
+              <div class="player-name">${idx === currentPlayer && !gameOver ? "▸ " : ""}${p.name}</div>
+              <div class="player-sub">${sub}</div>
+            </div>
+            <div class="card-count-pill">${p.hand.length}</div>
+          </div>`;
+      }).join("");
+
+      // Center piles
+      drawCountEl.textContent = `Draw (${deck.length})`;
+      drawPileEl.classList.toggle("highlight", pendingDraw > 0 && !players[currentPlayer].isCpu);
+
+      discardSlotEl.innerHTML = "";
+      const top = topCard();
+      const topEl = createCardElement(top, "discard-card-lg");
+      const rot = ((top.id * 17) % 13) - 6;
+      topEl.style.setProperty("--rot", `${rot}deg`);
+      topEl.style.transform = `rotate(${rot}deg)`;
+      discardSlotEl.appendChild(topEl);
+
+      dirIconEl.textContent = direction === 1 ? "↻" : "↺";
+      colorDotEl.style.background = COLOR_HEX[activeColor];
+      colorDotEl.style.color = COLOR_HEX[activeColor];
+      colorNameEl.textContent = activeColor.toUpperCase();
+
+      // Action buttons
+      turnActionsEl.innerHTML = "";
+      const p = players[currentPlayer];
+      if (!gameOver && !p.isCpu) {
+        if (pendingDraw > 0) {
+          const drawBtn = document.createElement("button");
+          drawBtn.className = "btn-danger";
+          drawBtn.textContent = `⚠️ Pick ${pendingDraw} Cards First!`;
+          drawBtn.onclick = acceptPendingDraw;
+          turnActionsEl.appendChild(drawBtn);
+        } else if (hasDrawnThisTurn) {
+          const passBtn = document.createElement("button");
+          passBtn.className = "btn-secondary";
+          passBtn.textContent = "End Turn →";
+          passBtn.onclick = () => advanceTurn(1);
+          turnActionsEl.appendChild(passBtn);
+        } else {
+          const drawBtn = document.createElement("button");
+          drawBtn.className = "btn-primary";
+          drawBtn.textContent = "Draw Card";
+          drawBtn.onclick = manualDrawOne;
+          turnActionsEl.appendChild(drawBtn);
+        }
+
+        if (p.hand.length === 1 && !p.saidUno) {
+          const unoBtn = document.createElement("button");
+          unoBtn.className = "btn-uno";
+          unoBtn.textContent = "Call UNO! 📣";
+          unoBtn.onclick = () => {
+            p.saidUno = true;
+            sfxUno();
+            setStatus(`${p.name} shouted UNO!`, "Only 1 card remaining!");
+            render();
+          };
+          turnActionsEl.appendChild(unoBtn);
+        }
+      }
+
+      // Active Player Hand
+      const viewPlayer = p.isCpu ? players[0] : p;
+      handPlayerNameEl.textContent = p.isCpu ? `${viewPlayer.name} (Waiting for CPU...)` : `${p.name}'s Hand`;
+      handCardCountEl.textContent = `(${viewPlayer.hand.length} ${viewPlayer.hand.length === 1 ? "card" : "cards"})`;
+
+      if (pendingDraw > 0 && !p.isCpu) {
+        handHintEl.textContent = `🚫 Cannot throw +${pendingDraw}! Click "Pick ${pendingDraw} Cards First!"`;
+        handHintEl.style.color = "#fca5a5";
+      } else if (hasDrawnThisTurn && !p.isCpu) {
+        handHintEl.textContent = "Now you may throw a glowing card (including +2 / +4) or click End Turn";
+        handHintEl.style.color = "#fde68a";
+      } else {
+        handHintEl.textContent = "Tap a glowing card to play";
+        handHintEl.style.color = "var(--text-muted)";
+      }
+
+      handCardsEl.innerHTML = "";
+      viewPlayer.hand.forEach((card) => {
+        const canPlay = !gameOver && !p.isCpu && isCardPlayable(card);
+        const cardEl = createCardElement(card, `hand-card ${canPlay ? "playable" : "unplayable"}`);
+        if (canPlay) {
+          cardEl.addEventListener("click", () => playCard(currentPlayer, card.id));
+        }
+        handCardsEl.appendChild(cardEl);
+      });
+    }
+
+    function acceptPendingDraw() {
+      if (gameOver || pendingDraw <= 0) return;
+      const p = players[currentPlayer];
+      const count = pendingDraw;
+      for (let i = 0; i < count; i++) {
+        const c = drawOneCard();
+        if (c) p.hand.push(c);
+      }
+      p.saidUno = false;
+      pendingDraw = 0;
+      hasDrawnThisTurn = true;
+      sfxPenalty();
+
+      const playableNow = p.hand.some(isCardPlayable);
+      setStatus(
+        `${p.name} picked ${count} cards!`,
+        playableNow
+          ? "Now you can throw a matching card (including +4 / +2) or End Turn."
+          : "No playable cards — click End Turn.",
+        false
+      );
+      render();
+    }
+
+    function manualDrawOne() {
+      if (gameOver || pendingDraw > 0 || hasDrawnThisTurn) return;
+      const p = players[currentPlayer];
+      const c = drawOneCard();
+      if (c) p.hand.push(c);
+      p.saidUno = false;
+      hasDrawnThisTurn = true;
+      sfxDraw();
+
+      const playableNow = p.hand.some(isCardPlayable);
+      setStatus(
+        `${p.name} drew a card.`,
+        playableNow ? "You can play a valid card or click End Turn." : "Click End Turn to pass."
+      );
+      render();
+    }
+
+    function playCard(playerIdx, cardId) {
+      if (gameOver || pendingDraw > 0) return;
+      const p = players[playerIdx];
+      const idx = p.hand.findIndex((c) => c.id === cardId);
+      if (idx === -1) return;
+      const card = p.hand[idx];
+      if (!isCardPlayable(card)) return;
+
+      // If wild card and human player, ask for color first
+      if (card.color === "wild" && !p.isCpu) {
+        pendingWildCard = { playerIdx, cardId };
+        colorOverlayEl.classList.remove("hidden");
+        return;
+      }
+
+      commitPlayCard(playerIdx, cardId, card.color === "wild" ? chooseBestColor(p.hand) : card.color);
+    }
+
+    function commitPlayCard(playerIdx, cardId, chosenColor) {
+      const p = players[playerIdx];
+      const idx = p.hand.findIndex((c) => c.id === cardId);
+      if (idx === -1) return;
+      const [card] = p.hand.splice(idx, 1);
+
+      discard.push(card);
+      activeColor = card.color === "wild" ? chosenColor : card.color;
+      hasDrawnThisTurn = false;
+      sfxCard();
+
+      // Check win
+      if (p.hand.length === 0) {
+        gameOver = true;
+        sfxWin();
+        launchConfetti();
+        winTitleEl.textContent = `🏆 ${p.name} Wins!`;
+        winDescEl.textContent = `${p.name} emptied their hand first!`;
+        winOverlayEl.classList.remove("hidden");
+        setStatus(`${p.name} wins the game!`, "Click Play Again for a new round.");
+        render();
+        return;
+      }
+
+      let steps = 1;
+      let extraMsg = "";
+
+      if (card.value === "skip") {
+        steps = 2;
+        extraMsg = "Next player skipped!";
+      } else if (card.value === "reverse") {
+        if (players.length === 2) {
+          steps = 2;
+          extraMsg = "Reverse in 2P acts like Skip — go again!";
+        } else {
+          direction *= -1;
+          extraMsg = "Direction reversed!";
+        }
+      } else if (card.value === "+2") {
+        pendingDraw = 2;
+        extraMsg = "⚠️ NO stacking! Next player must pick 2 cards first!";
+      } else if (card.value === "+4") {
+        pendingDraw = 4;
+        extraMsg = `⚠️ NO stacking! Color is ${activeColor.toUpperCase()}. Next player must pick 4 first!`;
+      } else if (card.value === "wild") {
+        extraMsg = `Color changed to ${activeColor.toUpperCase()}!`;
+      }
+
+      if (p.hand.length === 1 && !p.saidUno) {
+        extraMsg = `${p.name} has 1 card left! ${extraMsg}`;
+      }
+
+      advanceTurn(steps, extraMsg);
+    }
+
+    function advanceTurn(steps = 1, reason = "") {
+      const n = players.length;
+      currentPlayer = (currentPlayer + steps * direction + n * 4) % n;
+      hasDrawnThisTurn = false;
+      const next = players[currentPlayer];
+
+      if (pendingDraw > 0) {
+        setStatus(
+          `${next.name}: Pick ${pendingDraw} cards first!`,
+          "You cannot throw +2/+4 on top until you pick your cards.",
+          true
+        );
+      } else {
+        setStatus(
+          `${next.name}'s Turn`,
+          reason || `Active color: ${activeColor.toUpperCase()}`
+        );
+      }
+
+      render();
+
+      if (next.isCpu) {
+        runCpuTurn();
+      } else if (mode !== "cpu") {
+        passTitleEl.textContent = `Pass to ${next.name}`;
+        passDescEl.textContent = pendingDraw > 0
+          ? `Heads up! You must pick ${pendingDraw} cards first before playing.`
+          : "Other players look away so nobody peeks at your cards!";
+        passOverlayEl.classList.remove("hidden");
+      }
+    }
+
+    function chooseBestColor(hand) {
+      const counts = { red: 0, blue: 0, green: 0, yellow: 0 };
+      for (const c of hand) if (counts[c.color] !== undefined) counts[c.color] += 1;
+      return COLORS.reduce((best, c) => (counts[c] > counts[best] ? c : best), "red");
+    }
+
+    async function runCpuTurn() {
+      if (cpuBusy || gameOver) return;
+      cpuBusy = true;
+      await new Promise((r) => setTimeout(r, 750));
+
+      const cpu = players[currentPlayer];
+      if (pendingDraw > 0) {
+        const count = pendingDraw;
+        for (let i = 0; i < count; i++) {
+          const c = drawOneCard();
+          if (c) cpu.hand.push(c);
+        }
+        pendingDraw = 0;
+        sfxPenalty();
+        setStatus(`CPU Bot picked ${count} cards first!`, "Now checking for a playable card...");
+        render();
+        await new Promise((r) => setTimeout(r, 650));
+      }
+
+      let playable = cpu.hand.filter(isCardPlayable);
+      if (playable.length === 0) {
+        const c = drawOneCard();
+        if (c) cpu.hand.push(c);
+        sfxDraw();
+        playable = cpu.hand.filter(isCardPlayable);
+        if (playable.length === 0) {
+          cpuBusy = false;
+          advanceTurn(1, "CPU Bot drew a card and passed.");
+          return;
+        }
+      }
+
+      // Prefer non-wild matching cards, then action cards, then wild
+      const pick = playable.find((c) => c.color !== "wild") || playable[0];
+      const chosenColor = pick.color === "wild" ? chooseBestColor(cpu.hand) : pick.color;
+      if (cpu.hand.length === 2) cpu.saidUno = true;
+      cpuBusy = false;
+      commitPlayCard(currentPlayer, pick.id, chosenColor);
+    }
+
+    // Event Listeners
+    drawPileEl.addEventListener("click", () => {
+      if (gameOver || players[currentPlayer].isCpu) return;
+      if (pendingDraw > 0) acceptPendingDraw();
+      else manualDrawOne();
+    });
+
+    document.getElementById("reveal-hand-btn").addEventListener("click", () => {
+      passOverlayEl.classList.add("hidden");
+    });
+
+    document.querySelectorAll(".color-pick-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!pendingWildCard) return;
+        const { playerIdx, cardId } = pendingWildCard;
+        pendingWildCard = null;
+        colorOverlayEl.classList.add("hidden");
+        commitPlayCard(playerIdx, cardId, btn.dataset.color);
+      });
+    });
+
+    document.querySelectorAll("#mode-group .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#mode-group .pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        startGame();
+      });
+    });
+
+    document.getElementById("sound-btn").addEventListener("click", (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? "🔊" : "🔇";
+      e.target.classList.toggle("muted", !soundOn);
+    });
+
+    document.getElementById("new-game-btn").addEventListener("click", startGame);
+    document.getElementById("play-again-btn").addEventListener("click", startGame);
+
+    // Boot
+    startGame();
+  </script>
+</body>
+</html>

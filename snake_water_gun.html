@@ -3,26 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Snake · Water · Gun — Neon Arena</title>
+  <title>Snake · Water · Gun — Multiplayer Arena</title>
   <style>
     :root {
       --bg-dark: #070b14;
-      --surface: rgba(15, 23, 42, 0.76);
-      --surface-elevated: rgba(30, 41, 59, 0.55);
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-elevated: rgba(30, 41, 59, 0.56);
       --surface-border: rgba(255, 255, 255, 0.09);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
 
       --snake-color: #34d399;
-      --snake-glow: rgba(52, 211, 153, 0.42);
       --water-color: #38bdf8;
-      --water-glow: rgba(56, 189, 248, 0.42);
       --gun-color: #fb7185;
-      --gun-glow: rgba(251, 113, 133, 0.42);
 
       --win-color: #4ade80;
       --lose-color: #f87171;
       --draw-color: #c084fc;
+      --gold-color: #fbbf24;
       --accent: #6366f1;
     }
 
@@ -50,38 +48,15 @@
       position: fixed;
       border-radius: 50%;
       filter: blur(105px);
-      opacity: 0.28;
+      opacity: 0.26;
       pointer-events: none;
       z-index: 0;
       animation: floatOrb 14s ease-in-out infinite alternate;
     }
 
-    .bg-orb.one {
-      width: 380px;
-      height: 380px;
-      background: #10b981;
-      top: -90px;
-      left: -80px;
-    }
-
-    .bg-orb.two {
-      width: 420px;
-      height: 420px;
-      background: #0284c7;
-      bottom: -110px;
-      right: -80px;
-      animation-delay: -5s;
-    }
-
-    .bg-orb.three {
-      width: 300px;
-      height: 300px;
-      background: #e11d48;
-      top: 40%;
-      left: 55%;
-      opacity: 0.16;
-      animation-delay: -9s;
-    }
+    .bg-orb.one { width: 380px; height: 380px; background: #10b981; top: -90px; left: -80px; }
+    .bg-orb.two { width: 420px; height: 420px; background: #0284c7; bottom: -110px; right: -80px; animation-delay: -5s; }
+    .bg-orb.three { width: 300px; height: 300px; background: #e11d48; top: 40%; left: 55%; opacity: 0.16; animation-delay: -9s; }
 
     @keyframes floatOrb {
       0% { transform: translate(0, 0) scale(1); }
@@ -99,13 +74,13 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 600px;
+      max-width: 720px;
       background: var(--surface);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
       border: 1px solid var(--surface-border);
       border-radius: 28px;
-      padding: 26px 26px 24px;
+      padding: 24px 24px 22px;
       box-shadow:
         0 24px 70px rgba(0, 0, 0, 0.55),
         inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -117,7 +92,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .title-group h1 {
@@ -164,21 +139,28 @@
 
     .icon-btn.muted {
       color: var(--text-muted);
-      opacity: 0.7;
+      opacity: 0.65;
     }
 
-    /* Controls bar: Match target & Animation speed */
-    .controls-bar {
+    /* Controls Bar */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .controls-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 18px;
     }
 
     .pill-group {
       display: inline-flex;
+      flex-wrap: wrap;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--surface-border);
       border-radius: 12px;
@@ -190,99 +172,92 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 600;
       padding: 6px 11px;
       border-radius: 9px;
       cursor: pointer;
       transition: all 0.18s ease;
+      white-space: nowrap;
     }
 
-    .pill-btn:hover {
-      color: var(--text-main);
-    }
+    .pill-btn:hover { color: var(--text-main); }
 
     .pill-btn.active {
-      background: rgba(99, 102, 241, 0.25);
+      background: rgba(99, 102, 241, 0.28);
       color: #e0e7ff;
       box-shadow: 0 0 12px rgba(99, 102, 241, 0.25);
     }
 
-    .streak-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(251, 191, 36, 0.1);
-      border: 1px solid rgba(251, 191, 36, 0.24);
-      color: #fcd34d;
-      transition: transform 0.2s ease;
-    }
+    .pill-btn.diff-easy.active { background: rgba(52, 211, 153, 0.22); color: #a7f3d0; }
+    .pill-btn.diff-medium.active { background: rgba(251, 191, 36, 0.22); color: #fde68a; }
+    .pill-btn.diff-unbeatable.active { background: rgba(244, 63, 94, 0.28); color: #fecdd3; }
 
-    .streak-badge.pop {
-      transform: scale(1.08);
-    }
+    .hidden { display: none !important; }
 
     /* Scoreboard */
     .scoreboard {
       display: grid;
-      grid-template-columns: 1fr 0.85fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .score-card {
       background: var(--surface-elevated);
       border: 1px solid var(--surface-border);
-      border-radius: 16px;
-      padding: 12px 14px;
+      border-radius: 15px;
+      padding: 10px 12px;
       text-align: center;
-      position: relative;
-      overflow: hidden;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
     }
 
-    .score-card.you.leading {
-      border-color: rgba(74, 222, 128, 0.4);
-      box-shadow: 0 0 20px rgba(74, 222, 128, 0.12);
+    .score-card.active-turn {
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.16);
+      transform: translateY(-1px);
     }
 
-    .score-card.cpu.leading {
-      border-color: rgba(248, 113, 113, 0.4);
-      box-shadow: 0 0 20px rgba(248, 113, 113, 0.12);
+    .score-card.leading {
+      border-color: rgba(251, 191, 36, 0.45);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.12);
     }
 
     .score-label {
       font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       color: var(--text-muted);
       font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
 
     .score-value {
-      font-size: 1.75rem;
+      font-size: 1.65rem;
       font-weight: 800;
       margin-top: 2px;
       line-height: 1.1;
       font-variant-numeric: tabular-nums;
+      color: var(--text-main);
     }
 
-    .score-card.you .score-value { color: var(--win-color); }
+    .score-card.p1 .score-value { color: #34d399; }
+    .score-card.p2 .score-value { color: #38bdf8; }
+    .score-card.p3 .score-value { color: #fbbf24; }
+    .score-card.p4 .score-value { color: #fb7185; }
     .score-card.draws .score-value { color: var(--draw-color); }
-    .score-card.cpu .score-value { color: var(--lose-color); }
 
     /* Battle Arena */
     .arena {
       position: relative;
-      background: rgba(9, 13, 24, 0.7);
+      background: rgba(9, 13, 24, 0.72);
       border: 1px solid var(--surface-border);
       border-radius: 22px;
-      padding: 20px 16px 18px;
-      margin-bottom: 18px;
+      padding: 18px 16px 16px;
+      margin-bottom: 16px;
       overflow: hidden;
     }
 
@@ -296,101 +271,131 @@
 
     .arena.result-win .arena-glow {
       opacity: 1;
-      background: radial-gradient(circle at 50% 50%, rgba(74, 222, 128, 0.14), transparent 70%);
+      background: radial-gradient(circle at 50% 45%, rgba(74, 222, 128, 0.14), transparent 72%);
     }
 
     .arena.result-lose .arena-glow {
       opacity: 1;
-      background: radial-gradient(circle at 50% 50%, rgba(248, 113, 113, 0.14), transparent 70%);
+      background: radial-gradient(circle at 50% 45%, rgba(248, 113, 113, 0.14), transparent 72%);
     }
 
     .arena.result-draw .arena-glow {
       opacity: 1;
-      background: radial-gradient(circle at 50% 50%, rgba(192, 132, 252, 0.14), transparent 70%);
+      background: radial-gradient(circle at 50% 45%, rgba(192, 132, 252, 0.14), transparent 72%);
     }
 
-    .fighters-row {
+    .arena.result-chicken .arena-glow {
+      opacity: 1;
+      background: radial-gradient(circle at 50% 45%, rgba(251, 191, 36, 0.2), transparent 72%);
+    }
+
+    .fighters-grid {
       position: relative;
       z-index: 1;
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
       gap: 12px;
+      justify-items: center;
     }
 
     .fighter-slot {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      width: 100%;
     }
 
     .fighter-tag {
       font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--text-muted);
     }
 
+    .fighter-tag.turn {
+      color: #38bdf8;
+    }
+
     .fighter-pedestal {
-      width: 112px;
-      height: 112px;
-      border-radius: 24px;
+      width: 98px;
+      height: 98px;
+      border-radius: 22px;
       background: rgba(255, 255, 255, 0.035);
       border: 1px solid rgba(255, 255, 255, 0.09);
       display: grid;
       place-items: center;
       position: relative;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
     }
 
     .fighter-pedestal.empty {
       color: rgba(148, 163, 184, 0.35);
-      font-size: 2rem;
+      font-size: 1.8rem;
       font-weight: 800;
     }
 
+    .fighter-pedestal.picking {
+      border-color: rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.22);
+      color: #38bdf8;
+      animation: pulseWait 1.2s ease-in-out infinite;
+    }
+
+    .fighter-pedestal.locked {
+      border-color: rgba(167, 139, 250, 0.45);
+      background: rgba(167, 139, 250, 0.1);
+      color: #ddd6fe;
+      font-size: 1.6rem;
+    }
+
+    @keyframes pulseWait {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
     .fighter-pedestal.snake {
-      border-color: rgba(52, 211, 153, 0.5);
-      box-shadow: 0 0 28px rgba(52, 211, 153, 0.2);
+      border-color: rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.2);
       background: radial-gradient(circle, rgba(52, 211, 153, 0.12), rgba(255, 255, 255, 0.03));
     }
 
     .fighter-pedestal.water {
-      border-color: rgba(56, 189, 248, 0.5);
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.2);
       background: radial-gradient(circle, rgba(56, 189, 248, 0.12), rgba(255, 255, 255, 0.03));
     }
 
     .fighter-pedestal.gun {
-      border-color: rgba(251, 113, 133, 0.5);
-      box-shadow: 0 0 28px rgba(251, 113, 133, 0.2);
+      border-color: rgba(251, 113, 133, 0.55);
+      box-shadow: 0 0 24px rgba(251, 113, 133, 0.2);
       background: radial-gradient(circle, rgba(251, 113, 133, 0.12), rgba(255, 255, 255, 0.03));
     }
 
     .fighter-pedestal.winner {
-      transform: scale(1.07);
+      transform: scale(1.08);
+      box-shadow: 0 0 30px rgba(74, 222, 128, 0.35);
     }
 
     .fighter-pedestal.loser {
-      opacity: 0.55;
-      transform: scale(0.94);
+      opacity: 0.48;
+      transform: scale(0.92);
     }
 
     .fighter-pedestal.shaking {
-      animation: clashShake 0.42s ease-in-out infinite;
+      animation: clashShake 0.4s ease-in-out infinite;
     }
 
     .fighter-pedestal.reveal-pop {
-      animation: revealPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: revealPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     @keyframes clashShake {
       0%, 100% { transform: translateY(0) rotate(0deg); }
-      25% { transform: translateY(-8px) rotate(-6deg); }
+      25% { transform: translateY(-7px) rotate(-5deg); }
       50% { transform: translateY(2px) rotate(0deg); }
-      75% { transform: translateY(-8px) rotate(6deg); }
+      75% { transform: translateY(-7px) rotate(5deg); }
     }
 
     @keyframes revealPop {
@@ -399,24 +404,10 @@
     }
 
     .fighter-name {
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 700;
       min-height: 1.2em;
       color: var(--text-main);
-    }
-
-    .vs-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--surface-border);
-      display: grid;
-      place-items: center;
-      font-size: 0.8rem;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
     }
 
     .arena-status {
@@ -437,6 +428,10 @@
     .status-headline.win { color: var(--win-color); }
     .status-headline.lose { color: var(--lose-color); }
     .status-headline.draw { color: var(--draw-color); }
+    .status-headline.chicken {
+      color: var(--gold-color);
+      text-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
+    }
 
     .status-sub {
       font-size: 0.82rem;
@@ -457,11 +452,11 @@
       border: 1px solid var(--surface-border);
       background: rgba(255, 255, 255, 0.04);
       border-radius: 20px;
-      padding: 16px 10px 14px;
+      padding: 15px 10px 13px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       cursor: pointer;
       color: var(--text-main);
       transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
@@ -469,7 +464,7 @@
     }
 
     .choice-card:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: not-allowed;
       transform: none !important;
     }
@@ -499,15 +494,8 @@
       transform: translateY(-1px) scale(0.97);
     }
 
-    .choice-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-    }
-
-    .choice-beats {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
+    .choice-title { font-size: 0.94rem; font-weight: 700; }
+    .choice-beats { font-size: 0.72rem; color: var(--text-muted); }
 
     .key-hint {
       position: absolute;
@@ -522,7 +510,7 @@
       padding: 1px 5px;
     }
 
-    /* Footer: History + Rules + Reset */
+    /* Footer */
     .footer-bar {
       display: flex;
       align-items: center;
@@ -549,33 +537,26 @@
     }
 
     .history-dot {
-      width: 24px;
-      height: 24px;
+      padding: 3px 8px;
       border-radius: 8px;
-      display: grid;
-      place-items: center;
-      font-size: 0.72rem;
-      font-weight: 800;
+      font-size: 0.7rem;
+      font-weight: 700;
       flex-shrink: 0;
-      border: 1px solid transparent;
-    }
-
-    .history-dot.win {
-      background: rgba(74, 222, 128, 0.16);
-      border-color: rgba(74, 222, 128, 0.35);
-      color: var(--win-color);
-    }
-
-    .history-dot.lose {
-      background: rgba(248, 113, 113, 0.16);
-      border-color: rgba(248, 113, 113, 0.35);
-      color: var(--lose-color);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
     }
 
     .history-dot.draw {
-      background: rgba(192, 132, 252, 0.16);
       border-color: rgba(192, 132, 252, 0.35);
+      background: rgba(192, 132, 252, 0.14);
       color: var(--draw-color);
+    }
+
+    .history-dot.win {
+      border-color: rgba(74, 222, 128, 0.35);
+      background: rgba(74, 222, 128, 0.14);
+      color: var(--win-color);
     }
 
     .action-btn {
@@ -605,7 +586,7 @@
       justify-content: space-around;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
     }
 
@@ -613,28 +594,26 @@
     .rules-strip span strong.w { color: var(--water-color); }
     .rules-strip span strong.g { color: var(--gun-color); }
 
-    /* Match Over Banner Overlay inside Arena */
     .match-banner {
       display: none;
       margin-top: 12px;
-    }
-
-    .match-banner.visible {
-      display: flex;
       justify-content: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
+
+    .match-banner.visible { display: flex; }
 
     .play-again-btn {
       border: none;
-      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
       color: #fff;
       font-size: 0.86rem;
-      font-weight: 700;
+      font-weight: 800;
       padding: 9px 20px;
       border-radius: 12px;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.35);
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.32);
       transition: transform 0.16s ease, filter 0.16s ease;
     }
 
@@ -643,9 +622,9 @@
       filter: brightness(1.08);
     }
 
-    @media (max-width: 500px) {
-      .app-card { padding: 18px 16px; }
-      .fighter-pedestal { width: 88px; height: 88px; border-radius: 18px; }
+    @media (max-width: 540px) {
+      .app-card { padding: 18px 14px; }
+      .fighter-pedestal { width: 78px; height: 78px; border-radius: 18px; }
       .choice-card { padding: 12px 6px; }
     }
   </style>
@@ -660,61 +639,52 @@
     <header class="header">
       <div class="title-group">
         <h1>Snake · Water · Gun</h1>
-        <p>Neon Arena Showdown</p>
+        <p id="subtitle-text">1vCPU &amp; 2–4 Player Friends Arena</p>
       </div>
       <div class="header-actions">
-        <button id="sound-toggle" class="icon-btn" title="Toggle sound effects" aria-label="Toggle sound effects">🔊</button>
+        <button id="test-music-btn" class="icon-btn" title="Preview Victory Music" aria-label="Preview Victory Music">🎵</button>
+        <button id="sound-toggle" class="icon-btn" title="Toggle sound & music" aria-label="Toggle sound & music">🔊</button>
         <button id="speed-toggle" class="icon-btn" title="Toggle clash animation" aria-label="Toggle clash animation">⚡</button>
       </div>
     </header>
 
-    <div class="controls-bar">
-      <div class="pill-group" role="group" aria-label="Match mode">
-        <button class="pill-btn active" data-target="5">First to 5</button>
-        <button class="pill-btn" data-target="3">First to 3</button>
-        <button class="pill-btn" data-target="0">Endless</button>
+    <div class="controls-stack">
+      <div class="controls-row">
+        <div id="players-group" class="pill-group" role="group" aria-label="Player count">
+          <button class="pill-btn active" data-mode="cpu">1P vs CPU</button>
+          <button class="pill-btn" data-mode="2">2 Players</button>
+          <button class="pill-btn" data-mode="3">3 Players</button>
+          <button class="pill-btn" data-mode="4">4 Players</button>
+        </div>
+
+        <div id="target-group" class="pill-group" role="group" aria-label="Match target">
+          <button class="pill-btn active" data-target="5">First to 5</button>
+          <button class="pill-btn" data-target="3">First to 3</button>
+          <button class="pill-btn" data-target="0">Endless</button>
+        </div>
       </div>
-      <div id="streak-badge" class="streak-badge">🔥 Streak: <span id="streak-val">0</span></div>
+
+      <div id="difficulty-row" class="controls-row">
+        <div id="difficulty-group" class="pill-group" role="group" aria-label="CPU difficulty">
+          <button class="pill-btn diff-easy" data-diff="easy">Easy</button>
+          <button class="pill-btn diff-medium active" data-diff="medium">Medium</button>
+          <button class="pill-btn diff-unbeatable" data-diff="unbeatable">💀 Unbeatable</button>
+        </div>
+        <span id="diff-desc" style="font-size:0.75rem;color:var(--text-muted);">Balanced AI that adapts to your patterns</span>
+      </div>
     </div>
 
-    <section class="scoreboard">
-      <div id="card-you" class="score-card you">
-        <div class="score-label">You</div>
-        <div id="score-you" class="score-value">0</div>
-      </div>
-      <div class="score-card draws">
-        <div class="score-label">Draws</div>
-        <div id="score-draws" class="score-value">0</div>
-      </div>
-      <div id="card-cpu" class="score-card cpu">
-        <div class="score-label">CPU</div>
-        <div id="score-cpu" class="score-value">0</div>
-      </div>
-    </section>
+    <section id="scoreboard" class="scoreboard"></section>
 
     <section id="arena" class="arena">
       <div class="arena-glow"></div>
-      <div class="fighters-row">
-        <div class="fighter-slot">
-          <span class="fighter-tag">You</span>
-          <div id="pedestal-you" class="fighter-pedestal empty">?</div>
-          <span id="name-you" class="fighter-name">Ready</span>
-        </div>
-
-        <div class="vs-badge">VS</div>
-
-        <div class="fighter-slot">
-          <span class="fighter-tag">CPU</span>
-          <div id="pedestal-cpu" class="fighter-pedestal empty">?</div>
-          <span id="name-cpu" class="fighter-name">Waiting</span>
-        </div>
-      </div>
+      <div id="fighters-grid" class="fighters-grid"></div>
 
       <div class="arena-status">
         <div id="status-headline" class="status-headline">Choose your move below</div>
-        <div id="status-sub" class="status-sub">Press S, W, or G on your keyboard for quick play</div>
+        <div id="status-sub" class="status-sub">Press S, W, or G on your keyboard</div>
         <div id="match-banner" class="match-banner">
-          <button id="play-again-btn" class="play-again-btn">Play New Match</button>
+          <button id="play-again-btn" class="play-again-btn">🏆 Play New Match</button>
         </div>
       </div>
     </section>
@@ -754,13 +724,14 @@
       <span><strong class="s">Snake</strong> &gt; <strong class="w">Water</strong></span>
       <span><strong class="w">Water</strong> &gt; <strong class="g">Gun</strong></span>
       <span><strong class="g">Gun</strong> &gt; <strong class="s">Snake</strong></span>
+      <span id="multi-rule-note" class="hidden">All 3 or all same = Draw • 2 types = Winning type scores +1</span>
     </div>
   </main>
 
   <script>
-    // Custom crisp SVG artwork for Snake, Water, and Gun
+    // Custom SVG artwork
     const ICONS = {
-      snake: (size = 54) => `
+      snake: (size = 52) => `
         <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="snakeGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
@@ -773,10 +744,8 @@
           <ellipse cx="48" cy="14" rx="8" ry="6" fill="url(#snakeGrad)"/>
           <circle cx="50" cy="13" r="1.7" fill="#064e3b"/>
           <path d="M56 14L61 12M56 14L61 16" stroke="#fb7185" stroke-width="1.8" stroke-linecap="round"/>
-          <circle cx="24" cy="48" r="2.2" fill="#a7f3d0" opacity="0.6"/>
-          <circle cx="33" cy="38" r="2" fill="#a7f3d0" opacity="0.5"/>
         </svg>`,
-      water: (size = 54) => `
+      water: (size = 52) => `
         <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="waterGrad" x1="16" y1="8" x2="48" y2="56" gradientUnits="userSpaceOnUse">
@@ -790,7 +759,7 @@
           <circle cx="26" cy="32" r="2.4" fill="#e0f2fe" opacity="0.8"/>
           <path d="M10 52C15 49 20 55 25 52C30 49 34 55 39 52C44 49 49 55 54 52" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/>
         </svg>`,
-      gun: (size = 54) => `
+      gun: (size = 52) => `
         <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="gunGrad" x1="10" y1="18" x2="54" y2="46" gradientUnits="userSpaceOnUse">
@@ -802,7 +771,6 @@
           <rect x="48" y="22" width="7" height="6" rx="1.5" fill="#fecdd3"/>
           <path d="M14 31H26L22 49C21.5 51 19.8 52 17.8 52H12.5C11.2 52 10.3 50.8 10.6 49.5L14 31Z" fill="#be123c"/>
           <path d="M26 31H35C35 36.5 31.5 39.5 26 39.5" stroke="#fda4af" stroke-width="2.6" stroke-linecap="round"/>
-          <line x1="29" y1="31" x2="28" y2="36" stroke="#fecdd3" stroke-width="2" stroke-linecap="round"/>
           <rect x="15" y="17" width="5" height="3" rx="1" fill="#fecdd3"/>
           <rect x="41" y="17" width="4" height="3" rx="1" fill="#fecdd3"/>
         </svg>`
@@ -811,90 +779,226 @@
     const CHOICES = ["snake", "water", "gun"];
     const LABELS = { snake: "Snake", water: "Water", gun: "Gun" };
     const BEATS = {
-      snake: { target: "water", verb: "Snake drinks the Water!" },
-      water: { target: "gun", verb: "Water rusts the Gun!" },
-      gun:   { target: "snake", verb: "Gun shoots the Snake!" }
+      snake: { target: "water", counteredBy: "gun", verb: "Snake drinks Water!" },
+      water: { target: "gun", counteredBy: "snake", verb: "Water rusts Gun!" },
+      gun:   { target: "snake", counteredBy: "water", verb: "Gun shoots Snake!" }
+    };
+    const DIFF_INFO = {
+      easy: "Forgiving AI — plays randomly and makes mistakes",
+      medium: "Balanced AI — tracks your habits & adapts",
+      unbeatable: "Reads your mind — always counters your exact move!"
     };
 
     // State
-    let scores = { you: 0, cpu: 0, draws: 0 };
-    let streak = 0;
+    let gameMode = "cpu"; // "cpu" | "2" | "3" | "4"
+    let difficulty = "medium"; // "easy" | "medium" | "unbeatable"
     let targetScore = 5; // 0 = endless
     let soundEnabled = true;
     let clashAnimEnabled = true;
     let isResolving = false;
     let matchOver = false;
+
+    let players = []; // [{ id, name, isCpu, score, colorClass }]
+    let draws = 0;
+    let currentTurnIndex = 0;
+    let pendingChoices = [];
     let history = [];
+    let playerMoveCounts = { snake: 0, water: 0, gun: 0 };
+    let lastPlayerMove = null;
 
     // DOM refs
-    const scoreYouEl = document.getElementById("score-you");
-    const scoreCpuEl = document.getElementById("score-cpu");
-    const scoreDrawsEl = document.getElementById("score-draws");
-    const cardYouEl = document.getElementById("card-you");
-    const cardCpuEl = document.getElementById("card-cpu");
-    const streakValEl = document.getElementById("streak-val");
-    const streakBadgeEl = document.getElementById("streak-badge");
-
+    const scoreboardEl = document.getElementById("scoreboard");
+    const fightersGridEl = document.getElementById("fighters-grid");
     const arenaEl = document.getElementById("arena");
-    const pedestalYouEl = document.getElementById("pedestal-you");
-    const pedestalCpuEl = document.getElementById("pedestal-cpu");
-    const nameYouEl = document.getElementById("name-you");
-    const nameCpuEl = document.getElementById("name-cpu");
     const headlineEl = document.getElementById("status-headline");
     const subEl = document.getElementById("status-sub");
     const matchBannerEl = document.getElementById("match-banner");
     const historyStripEl = document.getElementById("history-strip");
+    const difficultyRowEl = document.getElementById("difficulty-row");
+    const diffDescEl = document.getElementById("diff-desc");
+    const multiRuleNoteEl = document.getElementById("multi-rule-note");
 
     const soundToggleBtn = document.getElementById("sound-toggle");
     const speedToggleBtn = document.getElementById("speed-toggle");
+    const testMusicBtn = document.getElementById("test-music-btn");
     const choiceBtns = Array.from(document.querySelectorAll(".choice-card"));
-    const modeBtns = Array.from(document.querySelectorAll(".pill-btn"));
 
     // Populate choice icons
     document.querySelectorAll(".choice-svg").forEach((el) => {
-      const type = el.dataset.icon;
-      el.innerHTML = ICONS[type](52);
+      el.innerHTML = ICONS[el.dataset.icon](50);
     });
 
-    // Web Audio API synth for crisp sound effects
+    // ---------------- Web Audio API + PUBG Victory Theme ----------------
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
+    let activeMusicNodes = [];
 
-    function playTone(freq, duration = 0.09, type = "sine", volume = 0.08, delay = 0) {
-      if (!soundEnabled || !AudioCtx) return;
+    function ensureAudio() {
+      if (!AudioCtx) return null;
       if (!audioCtx) audioCtx = new AudioCtx();
       if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
 
-      const now = audioCtx.currentTime + delay;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+    function stopVictoryMusic() {
+      activeMusicNodes.forEach((n) => {
+        try { n.stop(); } catch (_) {}
+      });
+      activeMusicNodes = [];
+    }
+
+    function playTone(freq, duration = 0.09, type = "sine", volume = 0.08, delay = 0) {
+      if (!soundEnabled) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
       gain.gain.setValueAtTime(volume, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + duration);
     }
 
-    function playResultSound(outcome) {
-      if (outcome === "win") {
+    function playRoundSfx(type) {
+      if (type === "lock") {
+        playTone(520, 0.06, "sine", 0.06, 0);
+      } else if (type === "win") {
         playTone(523.25, 0.1, "triangle", 0.09, 0);
         playTone(659.25, 0.12, "triangle", 0.09, 0.08);
-        playTone(783.99, 0.18, "triangle", 0.1, 0.16);
-      } else if (outcome === "lose") {
+        playTone(783.99, 0.16, "triangle", 0.1, 0.16);
+      } else if (type === "lose") {
         playTone(349.23, 0.11, "sawtooth", 0.05, 0);
-        playTone(261.63, 0.2, "sawtooth", 0.05, 0.1);
+        playTone(261.63, 0.18, "sawtooth", 0.05, 0.1);
       } else {
-        playTone(440, 0.09, "sine", 0.06, 0);
-        playTone(440, 0.09, "sine", 0.06, 0.11);
+        playTone(440, 0.08, "sine", 0.06, 0);
+        playTone(440, 0.08, "sine", 0.06, 0.1);
       }
     }
 
-    // Confetti engine
+    /**
+     * Synthesizes an epic PUBG-style "Winner Winner Chicken Dinner" orchestral/synth
+     * victory theme in D minor (deep bass hits + brassy power chords + heroic melody).
+     */
+    function playPubgVictoryMusic() {
+      if (!soundEnabled) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      stopVictoryMusic();
+
+      const t0 = ctx.currentTime + 0.04;
+      const beat = 0.28; // ~107 BPM heroic march
+
+      // Helper for rich filtered sawtooth brass/strings
+      const playBrass = (freq, startBeat, lenBeats, vol = 0.08) => {
+        const start = t0 + startBeat * beat;
+        const dur = lenBeats * beat;
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc1.type = "sawtooth";
+        osc2.type = "triangle";
+        osc1.frequency.setValueAtTime(freq, start);
+        osc2.frequency.setValueAtTime(freq * 1.004, start);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1600, start);
+        filter.frequency.exponentialRampToValueAtTime(750, start + dur);
+
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(vol, start + 0.04);
+        gain.gain.setValueAtTime(vol * 0.85, start + dur * 0.7);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(start);
+        osc2.start(start);
+        osc1.stop(start + dur + 0.02);
+        osc2.stop(start + dur + 0.02);
+        activeMusicNodes.push(osc1, osc2);
+      };
+
+      // Deep cinematic bass/timpani pulse
+      const playBassHit = (freq, startBeat, lenBeats = 1.5, vol = 0.16) => {
+        const start = t0 + startBeat * beat;
+        const dur = lenBeats * beat;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq * 1.2, start);
+        osc.frequency.exponentialRampToValueAtTime(freq, start + 0.08);
+        gain.gain.setValueAtTime(vol, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+        activeMusicNodes.push(osc);
+      };
+
+      // Snare/impact hit
+      const playSnare = (startBeat, vol = 0.07) => {
+        const start = t0 + startBeat * beat;
+        const bufferSize = ctx.sampleRate * 0.14;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "highpass";
+        filter.frequency.setValueAtTime(900, start);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(vol, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(start);
+        activeMusicNodes.push(noise);
+      };
+
+      // Chord progression: Dm -> Bb -> C -> Dm (classic PUBG lobby/victory motif)
+      const chords = [
+        { b: 0,  bass: 73.42, notes: [146.83, 220.00, 293.66], dur: 4 }, // Dm
+        { b: 4,  bass: 58.27, notes: [116.54, 174.61, 233.08], dur: 4 }, // Bb
+        { b: 8,  bass: 65.41, notes: [130.81, 196.00, 261.63], dur: 4 }, // C
+        { b: 12, bass: 73.42, notes: [146.83, 220.00, 293.66], dur: 4.5 } // Dm resolution
+      ];
+
+      chords.forEach((c) => {
+        c.notes.forEach((n) => playBrass(n, c.b, c.dur, 0.045));
+        playBassHit(c.bass, c.b, 2, 0.18);
+        playBassHit(c.bass, c.b + 2, 1.5, 0.14);
+        playSnare(c.b + 1, 0.05);
+        playSnare(c.b + 3, 0.06);
+        playSnare(c.b + 3.5, 0.04);
+      });
+
+      // Heroic PUBG-style lead melody (D4 - A4 - G4 - F4 - E4 - F4 - G4 - A4...)
+      const melody = [
+        [0, 587.33, 1.5], [1.5, 698.46, 0.5], [2, 880.00, 2],
+        [4, 783.99, 1.5], [5.5, 698.46, 0.5], [6, 659.25, 2],
+        [8, 698.46, 1.0], [9, 783.99, 1.0], [10, 880.00, 1.5], [11.5, 1046.50, 0.5],
+        [12, 1174.66, 4.5]
+      ];
+      melody.forEach(([b, f, d]) => playBrass(f, b, d, 0.075));
+    }
+
+    // ---------------- Confetti Engine ----------------
     const canvas = document.getElementById("confetti-canvas");
-    const ctx = canvas.getContext("2d");
+    const cctx = canvas.getContext("2d");
     let particles = [];
     let confettiRaf = null;
 
@@ -906,13 +1010,13 @@
     resizeCanvas();
 
     function launchConfetti() {
-      const colors = ["#34d399", "#38bdf8", "#fb7185", "#fbbf24", "#a78bfa"];
-      particles = Array.from({ length: 95 }, () => ({
+      const colors = ["#fbbf24", "#34d399", "#38bdf8", "#fb7185", "#a78bfa"];
+      particles = Array.from({ length: 120 }, () => ({
         x: Math.random() * canvas.width,
-        y: -20 - Math.random() * 120,
+        y: -20 - Math.random() * 140,
         w: 6 + Math.random() * 6,
         h: 4 + Math.random() * 6,
-        vx: (Math.random() - 0.5) * 5,
+        vx: (Math.random() - 0.5) * 5.5,
         vy: 3 + Math.random() * 5,
         rot: Math.random() * Math.PI * 2,
         vRot: (Math.random() - 0.5) * 0.2,
@@ -923,55 +1027,128 @@
     }
 
     function tickConfetti() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles = particles.filter((p) => p.y < canvas.height + 30 && p.life > 0);
+      cctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.y < canvas.height + 30);
       for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
         p.vy += 0.08;
         p.rot += p.vRot;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        ctx.restore();
+        cctx.save();
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cctx.restore();
       }
-      if (particles.length > 0) {
-        confettiRaf = requestAnimationFrame(tickConfetti);
-      } else {
+      if (particles.length > 0) confettiRaf = requestAnimationFrame(tickConfetti);
+      else {
         confettiRaf = null;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        cctx.clearRect(0, 0, canvas.width, canvas.height);
       }
     }
 
-    function setPedestal(el, nameEl, choice, stateClass = "") {
-      el.className = "fighter-pedestal";
-      if (!choice) {
-        el.classList.add("empty");
-        el.textContent = "?";
-        nameEl.textContent = "Ready";
-        return;
+    // ---------------- Game Setup & Rendering ----------------
+    function setupPlayers() {
+      const colorClasses = ["p1", "p2", "p3", "p4"];
+      if (gameMode === "cpu") {
+        players = [
+          { id: 0, name: "You", isCpu: false, score: 0, colorClass: "p1" },
+          { id: 1, name: `CPU (${difficulty[0].toUpperCase() + difficulty.slice(1)})`, isCpu: true, score: 0, colorClass: "p2" }
+        ];
+      } else {
+        const count = Number(gameMode);
+        players = Array.from({ length: count }, (_, i) => ({
+          id: i,
+          name: `Player ${i + 1}`,
+          isCpu: false,
+          score: 0,
+          colorClass: colorClasses[i]
+        }));
       }
-      el.classList.add(choice);
-      if (stateClass) el.classList.add(stateClass);
-      el.innerHTML = ICONS[choice](66);
-      nameEl.textContent = LABELS[choice];
+      draws = 0;
+      currentTurnIndex = 0;
+      pendingChoices = new Array(players.length).fill(null);
+      history = [];
+      playerMoveCounts = { snake: 0, water: 0, gun: 0 };
+      lastPlayerMove = null;
+      matchOver = false;
+      isResolving = false;
+      stopVictoryMusic();
+
+      difficultyRowEl.classList.toggle("hidden", gameMode !== "cpu");
+      multiRuleNoteEl.classList.toggle("hidden", gameMode === "cpu" || gameMode === "2");
+
+      renderScoreboard();
+      renderArenaIdle();
+      renderHistory();
+      setChoicesDisabled(false);
     }
 
-    function determineOutcome(you, cpu) {
-      if (you === cpu) return "draw";
-      return BEATS[you].target === cpu ? "win" : "lose";
+    function renderScoreboard() {
+      const maxScore = Math.max(...players.map((p) => p.score));
+      const cards = players.map((p, idx) => {
+        const isLeading = p.score > 0 && p.score === maxScore;
+        const isTurn = !matchOver && !isResolving && gameMode !== "cpu" && idx === currentTurnIndex;
+        return `
+          <div class="score-card ${p.colorClass} ${isLeading ? "leading" : ""} ${isTurn ? "active-turn" : ""}">
+            <div class="score-label">${p.name}</div>
+            <div class="score-value">${p.score}</div>
+          </div>`;
+      }).join("");
+
+      const drawsCard = `
+        <div class="score-card draws">
+          <div class="score-label">Draws</div>
+          <div class="score-value">${draws}</div>
+        </div>`;
+
+      scoreboardEl.innerHTML = cards + drawsCard;
     }
 
-    function updateScoreboard() {
-      scoreYouEl.textContent = scores.you;
-      scoreCpuEl.textContent = scores.cpu;
-      scoreDrawsEl.textContent = scores.draws;
-      streakValEl.textContent = streak;
+    function renderArenaIdle() {
+      arenaEl.className = "arena";
+      matchBannerEl.classList.remove("visible");
 
-      cardYouEl.classList.toggle("leading", scores.you > scores.cpu);
-      cardCpuEl.classList.toggle("leading", scores.cpu > scores.you);
+      fightersGridEl.innerHTML = players.map((p, idx) => {
+        const choice = pendingChoices[idx];
+        let pedClass = "empty";
+        let pedHtml = "?";
+        let subLabel = "Waiting";
+
+        if (gameMode !== "cpu") {
+          if (choice) {
+            pedClass = "locked";
+            pedHtml = "🔒";
+            subLabel = "Locked In";
+          } else if (idx === currentTurnIndex) {
+            pedClass = "picking";
+            pedHtml = "👀";
+            subLabel = "Picking...";
+          }
+        } else {
+          subLabel = p.isCpu ? "Waiting" : "Ready";
+        }
+
+        const tagTurn = gameMode !== "cpu" && idx === currentTurnIndex ? "turn" : "";
+        return `
+          <div class="fighter-slot">
+            <span class="fighter-tag ${tagTurn}">${p.name}</span>
+            <div class="fighter-pedestal ${pedClass}">${pedHtml}</div>
+            <span class="fighter-name">${subLabel}</span>
+          </div>`;
+      }).join("");
+
+      if (gameMode === "cpu") {
+        headlineEl.className = "status-headline";
+        headlineEl.textContent = "Choose your move below";
+        subEl.textContent = "Press S, W, or G on your keyboard for quick play";
+      } else {
+        const activePlayer = players[currentTurnIndex];
+        headlineEl.className = "status-headline";
+        headlineEl.textContent = `${activePlayer.name}'s Turn`;
+        subEl.textContent = "Pick secretly — other players look away!";
+      }
     }
 
     function renderHistory() {
@@ -979,11 +1156,10 @@
         historyStripEl.innerHTML = '<span class="history-label">Recent:</span><span class="history-label" style="opacity:0.5">No rounds yet</span>';
         return;
       }
-      const badgeMap = { win: "W", lose: "L", draw: "D" };
-      const items = history
-        .slice(0, 10)
-        .map((h) => `<span class="history-dot ${h.outcome}" title="You: ${LABELS[h.you]} vs CPU: ${LABELS[h.cpu]}">${badgeMap[h.outcome]}</span>`)
-        .join("");
+      const items = history.slice(0, 8).map((h) => {
+        const cls = h.isDraw ? "draw" : "win";
+        return `<span class="history-dot ${cls}">${h.label}</span>`;
+      }).join("");
       historyStripEl.innerHTML = `<span class="history-label">Recent:</span>${items}`;
     }
 
@@ -991,119 +1167,184 @@
       choiceBtns.forEach((btn) => { btn.disabled = disabled; });
     }
 
-    async function playRound(playerChoice) {
+    // ---------------- CPU AI Levels ----------------
+    function pickCpuMove(playerChoice) {
+      if (difficulty === "unbeatable") {
+        return BEATS[playerChoice].counteredBy;
+      }
+      if (difficulty === "easy") {
+        // 35% chance to intentionally pick what loses to player's last move, else random
+        if (lastPlayerMove && Math.random() < 0.35) {
+          return BEATS[lastPlayerMove].target;
+        }
+        return CHOICES[Math.floor(Math.random() * CHOICES.length)];
+      }
+      // Medium: 55% counter player's most frequent move, 45% random
+      const total = playerMoveCounts.snake + playerMoveCounts.water + playerMoveCounts.gun;
+      if (total >= 2 && Math.random() < 0.55) {
+        let fav = "snake";
+        if (playerMoveCounts.water > playerMoveCounts[fav]) fav = "water";
+        if (playerMoveCounts.gun > playerMoveCounts[fav]) fav = "gun";
+        return BEATS[fav].counteredBy;
+      }
+      return CHOICES[Math.floor(Math.random() * CHOICES.length)];
+    }
+
+    // ---------------- Round Resolution ----------------
+    async function handleChoice(choice) {
       if (isResolving || matchOver) return;
+
+      if (gameMode === "cpu") {
+        const cpuChoice = pickCpuMove(choice);
+        playerMoveCounts[choice] += 1;
+        lastPlayerMove = choice;
+        pendingChoices = [choice, cpuChoice];
+        await resolveRound();
+        return;
+      }
+
+      // 2P / 3P / 4P Pass-and-Play
+      pendingChoices[currentTurnIndex] = choice;
+      playRoundSfx("lock");
+
+      if (currentTurnIndex < players.length - 1) {
+        currentTurnIndex += 1;
+        renderScoreboard();
+        renderArenaIdle();
+      } else {
+        await resolveRound();
+      }
+    }
+
+    async function resolveRound() {
       isResolving = true;
       setChoicesDisabled(true);
 
-      const cpuChoice = CHOICES[Math.floor(Math.random() * CHOICES.length)];
-      arenaEl.className = "arena";
-
       if (clashAnimEnabled) {
-        playTone(320, 0.06, "sine", 0.05);
-        setPedestal(pedestalYouEl, nameYouEl, playerChoice, "shaking");
-        pedestalCpuEl.className = "fighter-pedestal empty shaking";
-        pedestalCpuEl.textContent = "?";
-        nameCpuEl.textContent = "Choosing...";
+        fightersGridEl.innerHTML = players.map((p) => `
+          <div class="fighter-slot">
+            <span class="fighter-tag">${p.name}</span>
+            <div class="fighter-pedestal empty shaking">?</div>
+            <span class="fighter-name">Clashing...</span>
+          </div>`).join("");
         headlineEl.className = "status-headline";
         headlineEl.textContent = "Clashing...";
         subEl.textContent = "3... 2... 1...";
-
         await new Promise((r) => setTimeout(r, 480));
       }
 
-      const outcome = determineOutcome(playerChoice, cpuChoice);
-      setPedestal(pedestalYouEl, nameYouEl, playerChoice, "reveal-pop");
-      setPedestal(pedestalCpuEl, nameCpuEl, cpuChoice, "reveal-pop");
+      const uniqueChoices = [...new Set(pendingChoices)];
+      let winningChoice = null;
 
-      if (outcome === "win") {
-        scores.you += 1;
-        streak += 1;
-        pedestalYouEl.classList.add("winner");
-        pedestalCpuEl.classList.add("loser");
-        arenaEl.classList.add("result-win");
-        headlineEl.className = "status-headline win";
-        headlineEl.textContent = "You Win This Round!";
-        subEl.textContent = BEATS[playerChoice].verb;
-        streakBadgeEl.classList.add("pop");
-        setTimeout(() => streakBadgeEl.classList.remove("pop"), 220);
-      } else if (outcome === "lose") {
-        scores.cpu += 1;
-        streak = 0;
-        pedestalCpuEl.classList.add("winner");
-        pedestalYouEl.classList.add("loser");
-        arenaEl.classList.add("result-lose");
-        headlineEl.className = "status-headline lose";
-        headlineEl.textContent = "CPU Wins This Round!";
-        subEl.textContent = BEATS[cpuChoice].verb;
-      } else {
-        scores.draws += 1;
-        arenaEl.classList.add("result-draw");
-        headlineEl.className = "status-headline draw";
-        headlineEl.textContent = "It's a Draw!";
-        subEl.textContent = `Both chose ${LABELS[playerChoice]}`;
+      if (uniqueChoices.length === 2) {
+        const [a, b] = uniqueChoices;
+        winningChoice = BEATS[a].target === b ? a : b;
       }
 
-      playResultSound(outcome);
-      history.unshift({ you: playerChoice, cpu: cpuChoice, outcome });
-      updateScoreboard();
-      renderHistory();
+      const roundWinners = [];
+      if (winningChoice) {
+        players.forEach((p, idx) => {
+          if (pendingChoices[idx] === winningChoice) {
+            p.score += 1;
+            roundWinners.push(p);
+          }
+        });
+      } else {
+        draws += 1;
+      }
 
-      // Check match completion
-      if (targetScore > 0 && (scores.you >= targetScore || scores.cpu >= targetScore)) {
+      // Render revealed pedestals
+      fightersGridEl.innerHTML = players.map((p, idx) => {
+        const c = pendingChoices[idx];
+        const statusCls = winningChoice ? (c === winningChoice ? "winner" : "loser") : "";
+        return `
+          <div class="fighter-slot">
+            <span class="fighter-tag">${p.name}</span>
+            <div class="fighter-pedestal ${c} reveal-pop ${statusCls}">${ICONS[c](56)}</div>
+            <span class="fighter-name">${LABELS[c]}</span>
+          </div>`;
+      }).join("");
+
+      if (!winningChoice) {
+        arenaEl.className = "arena result-draw";
+        headlineEl.className = "status-headline draw";
+        headlineEl.textContent = "Round Draw!";
+        subEl.textContent = uniqueChoices.length === 1
+          ? `Everyone chose ${LABELS[uniqueChoices[0]]}`
+          : "All 3 elements clashed — stalemate!";
+        playRoundSfx("draw");
+        history.unshift({ label: "Draw", isDraw: true });
+      } else {
+        const isCpuWinOnly = gameMode === "cpu" && roundWinners.length === 1 && roundWinners[0].isCpu;
+        arenaEl.className = isCpuWinOnly ? "arena result-lose" : "arena result-win";
+        headlineEl.className = isCpuWinOnly ? "status-headline lose" : "status-headline win";
+
+        const winnerNames = roundWinners.map((w) => w.name).join(" & ");
+        headlineEl.textContent = `${winnerNames} ${roundWinners.length > 1 ? "Win" : "Wins"} the Round!`;
+        subEl.textContent = BEATS[winningChoice].verb;
+        playRoundSfx(isCpuWinOnly ? "lose" : "win");
+        history.unshift({ label: roundWinners.map((w) => w.name.replace("Player ", "P")).join("+"), isDraw: false });
+      }
+
+      // Check Match Winner
+      const matchWinner = targetScore > 0 ? players.find((p) => p.score >= targetScore) : null;
+      if (matchWinner) {
         matchOver = true;
+        arenaEl.className = "arena result-chicken";
+        headlineEl.className = "status-headline chicken";
+        headlineEl.textContent = `🍗 WINNER WINNER CHICKEN DINNER! — ${matchWinner.name} Wins!`;
+        subEl.textContent = `Final Score: ${players.map((p) => `${p.name} ${p.score}`).join(" • ")}`;
         matchBannerEl.classList.add("visible");
-        if (scores.you >= targetScore) {
-          headlineEl.className = "status-headline win";
-          headlineEl.textContent = `Victory! You Won the Match (${scores.you}–${scores.cpu})`;
-          launchConfetti();
-        } else {
-          headlineEl.className = "status-headline lose";
-          headlineEl.textContent = `Match Over — CPU Won (${scores.cpu}–${scores.you})`;
-        }
+        launchConfetti();
+        playPubgVictoryMusic();
         setChoicesDisabled(true);
       } else {
+        pendingChoices = new Array(players.length).fill(null);
+        currentTurnIndex = 0;
         setChoicesDisabled(false);
       }
 
-      isResolving = false;
-    }
-
-    function resetGame() {
-      scores = { you: 0, cpu: 0, draws: 0 };
-      streak = 0;
-      history = [];
-      matchOver = false;
-      isResolving = false;
-      arenaEl.className = "arena";
-      setPedestal(pedestalYouEl, nameYouEl, null);
-      setPedestal(pedestalCpuEl, nameCpuEl, null);
-      nameCpuEl.textContent = "Waiting";
-      headlineEl.className = "status-headline";
-      headlineEl.textContent = "Choose your move below";
-      subEl.textContent = "Press S, W, or G on your keyboard for quick play";
-      matchBannerEl.classList.remove("visible");
-      setChoicesDisabled(false);
-      updateScoreboard();
+      renderScoreboard();
       renderHistory();
+      isResolving = false;
     }
 
-    // Event Listeners
+    // ---------------- Event Listeners ----------------
     choiceBtns.forEach((btn) => {
-      btn.addEventListener("click", () => playRound(btn.dataset.choice));
+      btn.addEventListener("click", () => handleChoice(btn.dataset.choice));
     });
 
-    modeBtns.forEach((btn) => {
+    document.querySelectorAll("#players-group .pill-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        modeBtns.forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll("#players-group .pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        gameMode = btn.dataset.mode;
+        setupPlayers();
+      });
+    });
+
+    document.querySelectorAll("#difficulty-group .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#difficulty-group .pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        difficulty = btn.dataset.diff;
+        diffDescEl.textContent = DIFF_INFO[difficulty];
+        setupPlayers();
+      });
+    });
+
+    document.querySelectorAll("#target-group .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#target-group .pill-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         targetScore = Number(btn.dataset.target);
-        resetGame();
+        setupPlayers();
       });
     });
 
     soundToggleBtn.addEventListener("click", () => {
       soundEnabled = !soundEnabled;
+      if (!soundEnabled) stopVictoryMusic();
       soundToggleBtn.textContent = soundEnabled ? "🔊" : "🔇";
       soundToggleBtn.classList.toggle("muted", !soundEnabled);
     });
@@ -1114,17 +1355,29 @@
       speedToggleBtn.title = clashAnimEnabled ? "Clash animation: On" : "Clash animation: Instant";
     });
 
-    document.getElementById("reset-btn").addEventListener("click", resetGame);
-    document.getElementById("play-again-btn").addEventListener("click", resetGame);
+    testMusicBtn.addEventListener("click", () => {
+      if (!soundEnabled) {
+        soundEnabled = true;
+        soundToggleBtn.textContent = "🔊";
+        soundToggleBtn.classList.remove("muted");
+      }
+      playPubgVictoryMusic();
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", setupPlayers);
+    document.getElementById("play-again-btn").addEventListener("click", setupPlayers);
 
     window.addEventListener("keydown", (e) => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
       const key = e.key.toLowerCase();
-      if (key === "s" || key === "1") playRound("snake");
-      else if (key === "w" || key === "2") playRound("water");
-      else if (key === "g" || key === "3") playRound("gun");
-      else if (key === "r") resetGame();
+      if (key === "s" || key === "1") handleChoice("snake");
+      else if (key === "w" || key === "2") handleChoice("water");
+      else if (key === "g" || key === "3") handleChoice("gun");
+      else if (key === "r") setupPlayers();
     });
+
+    // Initialize
+    setupPlayers();
   </script>
 </body>
 </html>
